@@ -1,0 +1,2861 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090B0E">
+  <meta name="description" content="An interactive engineering portfolio exploring AI, data science, and systems design.">
+  <title>Systems Engineer // Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090B0E;
+      --surface: #12161C;
+      --surface-raised: #171C23;
+      --line: rgba(147, 164, 180, 0.15);
+      --line-strong: rgba(147, 164, 180, 0.28);
+      --text: #E8EEF3;
+      --muted: #78838E;
+      --cyan: #00E5FF;
+      --lime: #B8FF00;
+      --mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+      --sans: "Space Grotesk", Inter, ui-sans-serif, system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    body {
+      color: var(--text);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button {
+      color: inherit;
+      font: inherit;
+    }
+
+    .portfolio {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      min-height: 0;
+      overflow: hidden;
+      isolation: isolate;
+      background:
+        radial-gradient(ellipse at 53% 46%, rgba(0, 229, 255, 0.035), transparent 38%),
+        var(--bg);
+    }
+
+    .blueprint-grid {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(142, 163, 180, 0.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(142, 163, 180, 0.055) 1px, transparent 1px),
+        linear-gradient(rgba(142, 163, 180, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(142, 163, 180, 0.025) 1px, transparent 1px);
+      background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
+      mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+    }
+
+    .blueprint-grid::after {
+      position: absolute;
+      inset: 0;
+      content: "";
+      background: linear-gradient(90deg, var(--bg) 0%, transparent 13%, transparent 87%, var(--bg) 100%);
+    }
+
+    .hud {
+      position: absolute;
+      z-index: 2;
+      top: 0;
+      right: 0;
+      left: 0;
+      display: grid;
+      grid-template-columns: minmax(240px, 1fr) auto minmax(240px, 1fr);
+      align-items: center;
+      gap: 24px;
+      min-height: 86px;
+      padding: 16px 34px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(9, 11, 14, 0.83);
+      backdrop-filter: blur(16px);
+    }
+
+    .identity {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 0;
+    }
+
+    .identity-mark {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      flex: 0 0 auto;
+      place-items: center;
+      border: 1px solid rgba(0, 229, 255, 0.45);
+      color: var(--cyan);
+      font: 600 12px/1 var(--mono);
+      transform: rotate(45deg);
+    }
+
+    .identity-mark span {
+      transform: rotate(-45deg);
+    }
+
+    .identity-copy {
+      min-width: 0;
+    }
+
+    .eyebrow,
+    .hud-label,
+    .hud-meta,
+    .status-label,
+    .arena-caption,
+    .edge-label,
+    .corner-label {
+      font-family: var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+    }
+
+    .identity-name {
+      overflow: hidden;
+      margin: 0 0 4px;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.025em;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .force-field {
+      position: absolute;
+      z-index: 0;
+      inset: 0;
+      overflow: hidden;
+      opacity: 0.23;
+      pointer-events: none;
+      transition: opacity 180ms ease;
+    }
+
+    .force-mark {
+      position: absolute;
+      top: var(--y);
+      left: var(--x);
+      width: 20px;
+      height: 1px;
+      background: rgba(184, 255, 0, 0.62);
+      box-shadow: 0 0 5px rgba(184, 255, 0, 0.18);
+      transform: translate(-50%, -50%) rotate(calc(var(--gravity-angle, 0deg) + 90deg)) scale(var(--force-scale, 1));
+      transform-origin: center;
+      transition: transform 160ms ease;
+    }
+
+    .force-mark::after {
+      position: absolute;
+      top: 50%;
+      right: -2px;
+      width: 0;
+      height: 0;
+      border-top: 3px solid transparent;
+      border-bottom: 3px solid transparent;
+      border-left: 5px solid var(--lime);
+      content: "";
+      transform: translateY(-50%);
+    }
+
+    .identity-track {
+      margin: 0;
+      color: var(--muted);
+      font: 9px/1.4 var(--mono);
+      letter-spacing: 0.075em;
+      white-space: nowrap;
+    }
+
+    .filters,
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .control {
+      min-height: 34px;
+      padding: 0 12px;
+      border: 1px solid transparent;
+      border-radius: 2px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font: 500 9px/1 var(--mono);
+      letter-spacing: 0.055em;
+      white-space: nowrap;
+      transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+    }
+
+    .control.is-selected {
+      border-color: rgba(0, 229, 255, 0.3);
+      background: rgba(0, 229, 255, 0.07);
+      color: var(--cyan);
+    }
+
+    .control:hover {
+      border-color: rgba(0, 229, 255, 0.4);
+      background: rgba(0, 229, 255, 0.06);
+      color: var(--cyan);
+    }
+
+    .control:focus-visible,
+    .physics-body:focus-visible {
+      outline: 1px solid var(--lime);
+      outline-offset: 3px;
+    }
+
+    .actions {
+      justify-content: flex-end;
+    }
+
+    .actions .control {
+      border-color: var(--line);
+      color: #AAB5BF;
+    }
+
+    .actions .control:hover {
+      border-color: rgba(0, 229, 255, 0.4);
+      color: var(--cyan);
+    }
+
+    .actions .control.contact {
+      margin-left: 7px;
+      border-color: rgba(184, 255, 0, 0.45);
+      color: var(--lime);
+    }
+
+    .actions .control.is-active {
+      border-color: rgba(184, 255, 0, 0.58);
+      background: rgba(184, 255, 0, 0.08);
+      color: var(--lime);
+    }
+
+    .actions .control.is-active:hover,
+    .actions .control.contact:hover {
+      border-color: rgba(184, 255, 0, 0.68);
+      background: rgba(184, 255, 0, 0.1);
+      color: var(--lime);
+    }
+
+    .arena {
+      position: absolute;
+      inset: 86px 0 48px;
+      overflow: hidden;
+    }
+
+    .body-layer {
+      position: absolute;
+      z-index: 2;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .tether-layer {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .tether-line {
+      fill: none;
+      stroke: var(--cyan);
+      stroke-dasharray: 6 5;
+      stroke-linecap: round;
+      stroke-width: 1.5;
+      filter: drop-shadow(0 0 4px rgba(0, 229, 255, 0.8));
+      opacity: 0.84;
+      animation: tether-flow 1.2s linear infinite;
+    }
+
+    @keyframes tether-flow {
+      to {
+        stroke-dashoffset: -22;
+      }
+    }
+
+    .physics-body {
+      position: absolute;
+      top: 0;
+      left: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow: hidden;
+      cursor: grab;
+      pointer-events: auto;
+      touch-action: none;
+      transition: visibility 0s linear, opacity 180ms ease, filter 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+      will-change: transform;
+      user-select: none;
+    }
+
+    .physics-body.is-dimmed {
+      filter: grayscale(0.82);
+      opacity: 0.17;
+    }
+
+    .physics-body.is-filtered {
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transition: visibility 0s linear 180ms, opacity 180ms ease, filter 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+    }
+
+    .physics-body.is-focused {
+      z-index: 4;
+    }
+
+    .project-body.is-focused,
+    .project-body.is-highlighted {
+      border-color: rgba(0, 229, 255, 0.95);
+      box-shadow: inset 0 0 30px rgba(0, 229, 255, 0.1), 0 0 26px rgba(0, 229, 255, 0.32);
+    }
+
+    .project-body:hover:not(.is-focused):not(.is-dimmed) {
+      border-color: rgba(0, 229, 255, 0.72);
+      box-shadow: inset 0 0 24px rgba(0, 229, 255, 0.08), 0 0 18px rgba(0, 229, 255, 0.18);
+    }
+
+    .skill-body.is-focused,
+    .skill-body.is-linked {
+      color: #F0FFD1;
+      filter: drop-shadow(0 0 8px rgba(184, 255, 0, 0.45));
+    }
+
+    .skill-body:hover:not(.is-dimmed) {
+      border-color: rgba(184, 255, 0, 0.9);
+      filter: drop-shadow(0 0 8px rgba(184, 255, 0, 0.38));
+    }
+
+    .physics-body:active {
+      cursor: grabbing;
+    }
+
+    .project-body {
+      width: clamp(174px, 22vw, 228px);
+      height: 122px;
+      gap: 7px;
+      padding: 12px 13px;
+      border: 1px solid rgba(0, 229, 255, 0.36);
+      border-radius: 3px;
+      background: linear-gradient(145deg, rgba(23, 29, 36, 0.98), rgba(15, 19, 24, 0.98));
+      box-shadow: inset 0 0 24px rgba(0, 229, 255, 0.035), 0 10px 28px rgba(0, 0, 0, 0.28);
+    }
+
+    .project-body::before {
+      position: absolute;
+      top: 0;
+      left: 12px;
+      width: 35px;
+      height: 1px;
+      content: "";
+      background: var(--cyan);
+      box-shadow: 0 0 8px rgba(0, 229, 255, 0.75);
+    }
+
+    .project-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .project-id,
+    .project-metric,
+    .skill-index {
+      font-family: var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+    }
+
+    .project-id {
+      color: var(--cyan);
+      font-size: 8px;
+      font-weight: 600;
+    }
+
+    .project-corner {
+      color: #56636E;
+      font: 8px var(--mono);
+    }
+
+    .project-title {
+      display: -webkit-box;
+      overflow: hidden;
+      margin: 0;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.18;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+
+    .project-tagline {
+      display: -webkit-box;
+      overflow: hidden;
+      margin: 0;
+      color: #87939E;
+      font-size: 8px;
+      line-height: 1.35;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+
+    .project-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 8px;
+      margin-top: 1px;
+    }
+
+    .project-metric {
+      color: var(--lime);
+      font-size: 7px;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    .skill-body {
+      align-items: center;
+      justify-content: center;
+      width: clamp(76px, 9vw, 100px);
+      height: 52px;
+      padding: 0 12px;
+      border: 1px solid rgba(184, 255, 0, 0.46);
+      background: linear-gradient(140deg, rgba(28, 35, 20, 0.97), rgba(17, 22, 16, 0.98));
+      clip-path: polygon(20% 0, 80% 0, 100% 20%, 100% 80%, 80% 100%, 20% 100%, 0 80%, 0 20%);
+      box-shadow: inset 0 0 18px rgba(184, 255, 0, 0.045), 0 8px 20px rgba(0, 0, 0, 0.22);
+      color: #D7E8B1;
+      text-align: center;
+    }
+
+    .skill-name {
+      font-size: 9px;
+      font-weight: 600;
+      line-height: 1.1;
+      overflow-wrap: anywhere;
+    }
+
+    .skill-index {
+      margin-top: 3px;
+      color: rgba(184, 255, 0, 0.63);
+      font-size: 6px;
+      line-height: 1;
+    }
+
+    .axis {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      pointer-events: none;
+      opacity: 0.65;
+    }
+
+    .axis-horizontal {
+      width: min(60vw, 840px);
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.19), transparent);
+      transform: translate(-50%, -50%);
+    }
+
+    .axis-vertical {
+      width: 1px;
+      height: min(60vh, 570px);
+      background: linear-gradient(180deg, transparent, rgba(0, 229, 255, 0.13), transparent);
+      transform: translate(-50%, -50%);
+    }
+
+    .origin {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 9px;
+      height: 9px;
+      border: 1px solid rgba(0, 229, 255, 0.55);
+      transform: translate(-50%, -50%) rotate(45deg);
+    }
+
+    .arena-caption {
+      position: absolute;
+      z-index: 1;
+      top: calc(50% + 24px);
+      left: 50%;
+      pointer-events: none;
+      margin: 0;
+      color: rgba(120, 131, 142, 0.75);
+      font-size: 8px;
+      letter-spacing: 0.17em;
+      transform: translateX(-50%);
+      white-space: nowrap;
+    }
+
+    .instrument {
+      position: absolute;
+      top: 50%;
+      left: 34px;
+      display: grid;
+      justify-items: center;
+      gap: 11px;
+      transform: translateY(-50%);
+    }
+
+    .compass {
+      position: relative;
+      display: grid;
+      width: 50px;
+      height: 50px;
+      place-items: center;
+      border: 1px solid var(--line-strong);
+      border-radius: 50%;
+      color: var(--lime);
+      font: 10px var(--mono);
+    }
+
+    .compass-vector {
+      position: absolute;
+      z-index: 1;
+      top: 50%;
+      left: 50%;
+      width: 2px;
+      height: 15px;
+      background: var(--lime);
+      box-shadow: 0 0 7px rgba(184, 255, 0, 0.65);
+      transform: translateX(-50%) rotate(var(--gravity-angle, 0deg));
+      transform-origin: 50% 0;
+      transition: transform 140ms ease;
+    }
+
+    .compass-vector::after {
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-top: 5px solid var(--lime);
+      border-right: 4px solid transparent;
+      border-left: 4px solid transparent;
+      content: "";
+      transform: translateX(-50%);
+    }
+
+    .compass::before,
+    .compass::after {
+      position: absolute;
+      content: "";
+      background: var(--line-strong);
+    }
+
+    .compass::before {
+      top: 50%;
+      left: -5px;
+      width: 58px;
+      height: 1px;
+    }
+
+    .compass::after {
+      top: -5px;
+      left: 50%;
+      width: 1px;
+      height: 58px;
+    }
+
+    .compass-value {
+      position: relative;
+      z-index: 2;
+      padding: 3px 1px;
+      background: var(--bg);
+    }
+
+    .compass.is-zero-g .compass-vector {
+      opacity: 0.3;
+    }
+
+    .edge-label {
+      margin: 0;
+      color: var(--muted);
+      font-size: 7px;
+      writing-mode: vertical-rl;
+    }
+
+    .footer {
+      position: absolute;
+      z-index: 2;
+      right: 34px;
+      bottom: 23px;
+      left: 34px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      pointer-events: none;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--lime);
+      box-shadow: 0 0 12px rgba(184, 255, 0, 0.45);
+    }
+
+    .status-label {
+      margin: 0;
+      color: #87939E;
+      font-size: 8px;
+    }
+
+    .footer-meta {
+      display: flex;
+      gap: 20px;
+    }
+
+    .hud-meta {
+      margin: 0;
+      color: #56616C;
+      font-size: 8px;
+    }
+
+    .corner-label {
+      position: absolute;
+      top: 110px;
+      right: 34px;
+      color: #59646E;
+      font-size: 8px;
+    }
+
+    .corner-label span {
+      color: var(--cyan);
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .panel-backdrop {
+      position: fixed;
+      z-index: 10;
+      inset: 0;
+      background: rgba(3, 6, 9, 0.72);
+      backdrop-filter: blur(7px);
+      opacity: 0;
+      transition: opacity 220ms ease;
+    }
+
+    .panel-backdrop.is-open {
+      opacity: 1;
+    }
+
+    .side-panel {
+      position: fixed;
+      z-index: 11;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      flex-direction: column;
+      width: min(520px, 100vw);
+      overflow: hidden;
+      border-left: 1px solid rgba(0, 229, 255, 0.32);
+      background:
+        linear-gradient(145deg, rgba(18, 22, 28, 0.99), rgba(11, 14, 18, 0.99));
+      box-shadow: -24px 0 70px rgba(0, 0, 0, 0.5);
+      transform: translateX(102%);
+      transition: transform 260ms cubic-bezier(0.2, 0.75, 0.25, 1);
+    }
+
+    .side-panel.is-open {
+      transform: translateX(0);
+    }
+
+    .panel-header {
+      display: flex;
+      flex: 0 0 auto;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 27px 28px 21px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .panel-heading {
+      min-width: 0;
+    }
+
+    .panel-kicker {
+      margin: 0 0 10px;
+      color: var(--cyan);
+      font: 9px/1.4 var(--mono);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .panel-title {
+      margin: 0;
+      color: var(--text);
+      font-size: 23px;
+      font-weight: 600;
+      line-height: 1.15;
+      overflow-wrap: anywhere;
+    }
+
+    .panel-close {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      flex: 0 0 auto;
+      place-items: center;
+      border: 1px solid var(--line-strong);
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.025);
+      color: #AAB5BF;
+      cursor: pointer;
+      font: 20px/1 var(--mono);
+      transition: border-color 160ms ease, color 160ms ease, background 160ms ease;
+    }
+
+    .panel-close:hover,
+    .panel-close:focus-visible {
+      border-color: var(--cyan);
+      background: rgba(0, 229, 255, 0.08);
+      color: var(--cyan);
+      outline: none;
+    }
+
+    .panel-scroll {
+      flex: 1 1 auto;
+      overflow: auto;
+      padding: 24px 28px 34px;
+      overscroll-behavior: contain;
+      scrollbar-color: #3A4B53 transparent;
+      scrollbar-width: thin;
+    }
+
+    .panel-lede {
+      margin: 0 0 25px;
+      color: #AAB5BF;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .panel-section {
+      margin: 0 0 26px;
+    }
+
+    .panel-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .panel-section-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 12px;
+      color: #DCE5EC;
+      font: 600 10px/1.4 var(--mono);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .panel-section-title::before {
+      width: 14px;
+      height: 1px;
+      content: "";
+      background: var(--cyan);
+      box-shadow: 0 0 7px rgba(0, 229, 255, 0.5);
+    }
+
+    .panel-copy {
+      margin: 0;
+      color: #929DA7;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .architecture-list {
+      display: grid;
+      gap: 9px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .architecture-step {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 10px;
+      padding: 11px 12px;
+      border: 1px solid rgba(147, 164, 180, 0.12);
+      background: rgba(255, 255, 255, 0.018);
+      color: #AAB5BF;
+      font-size: 11px;
+      line-height: 1.55;
+    }
+
+    .architecture-index {
+      color: var(--cyan);
+      font: 9px/1.6 var(--mono);
+    }
+
+    .metric-list,
+    .skill-chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .metric-chip {
+      padding: 7px 9px;
+      border: 1px solid rgba(184, 255, 0, 0.26);
+      background: rgba(184, 255, 0, 0.055);
+      color: var(--lime);
+      font: 8px/1.4 var(--mono);
+      letter-spacing: 0.02em;
+    }
+
+    .skill-chip {
+      padding: 8px 10px;
+      border: 1px solid rgba(0, 229, 255, 0.25);
+      border-radius: 2px;
+      background: rgba(0, 229, 255, 0.045);
+      color: #BDECF0;
+      cursor: pointer;
+      font: 9px/1.2 var(--mono);
+      transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
+    }
+
+    .skill-chip:hover,
+    .skill-chip:focus-visible {
+      border-color: var(--cyan);
+      background: rgba(0, 229, 255, 0.12);
+      color: #FFFFFF;
+      outline: none;
+    }
+
+    .usage-count {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font: 9px/1.5 var(--mono);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .usage-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .usage-project {
+      width: 100%;
+      padding: 15px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.025);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 150ms ease, background 150ms ease;
+    }
+
+    .usage-project:hover,
+    .usage-project:focus-visible {
+      border-color: rgba(0, 229, 255, 0.48);
+      background: rgba(0, 229, 255, 0.055);
+      outline: none;
+    }
+
+    .usage-project-id {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--cyan);
+      font: 8px/1.4 var(--mono);
+      letter-spacing: 0.08em;
+    }
+
+    .usage-project-title {
+      display: block;
+      margin-bottom: 9px;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .usage-project-copy {
+      display: block;
+      color: #929DA7;
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .profile-modal {
+      position: fixed;
+      z-index: 11;
+      top: 50%;
+      left: 50%;
+      display: flex;
+      flex-direction: column;
+      width: min(540px, calc(100vw - 32px));
+      max-height: calc(100vh - 40px);
+      overflow: hidden;
+      border: 1px solid rgba(184, 255, 0, 0.36);
+      background: linear-gradient(145deg, rgba(20, 25, 30, 0.99), rgba(11, 14, 18, 0.99));
+      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.65);
+      opacity: 0;
+      transform: translate(-50%, -46%) scale(0.985);
+      transition: opacity 200ms ease, transform 220ms ease;
+    }
+
+    .profile-modal.is-open {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .profile-modal .panel-kicker {
+      color: var(--lime);
+    }
+
+    .profile-focus {
+      display: grid;
+      gap: 11px;
+      margin-bottom: 22px;
+    }
+
+    .profile-focus-line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #C4CED6;
+      font-size: 12px;
+    }
+
+    .profile-focus-line::before {
+      width: 5px;
+      height: 5px;
+      flex: 0 0 auto;
+      border: 1px solid var(--lime);
+      content: "";
+      transform: rotate(45deg);
+    }
+
+    .contact-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px;
+      border: 1px solid rgba(184, 255, 0, 0.22);
+      background: rgba(184, 255, 0, 0.04);
+    }
+
+    .contact-label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--muted);
+      font: 8px/1.3 var(--mono);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .contact-email {
+      color: var(--lime);
+      font: 11px/1.5 var(--mono);
+      text-decoration: none;
+      overflow-wrap: anywhere;
+    }
+
+    .contact-email:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .copy-email,
+    .profile-link {
+      display: inline-flex;
+      min-height: 34px;
+      align-items: center;
+      justify-content: center;
+      padding: 0 11px;
+      border: 1px solid rgba(184, 255, 0, 0.35);
+      background: rgba(184, 255, 0, 0.06);
+      color: var(--lime);
+      cursor: pointer;
+      font: 8px/1 var(--mono);
+      letter-spacing: 0.06em;
+      text-decoration: none;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .copy-email:hover,
+    .copy-email:focus-visible,
+    .profile-link:hover,
+    .profile-link:focus-visible {
+      border-color: var(--lime);
+      background: rgba(184, 255, 0, 0.13);
+      outline: none;
+    }
+
+    .copy-status {
+      min-height: 16px;
+      margin: 8px 0 0;
+      color: var(--muted);
+      font: 8px/1.4 var(--mono);
+    }
+
+    .profile-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .resume-link {
+      border-color: rgba(0, 229, 255, 0.35);
+      background: rgba(0, 229, 255, 0.06);
+      color: var(--cyan);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+
+      .physics-body.is-filtered {
+        transition-delay: 0s !important;
+      }
+    }
+
+    @media (max-width: 1050px) {
+      .hud {
+        grid-template-columns: minmax(180px, 1fr) auto;
+      }
+
+      .filters {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        justify-content: center;
+      }
+
+      .hud {
+        row-gap: 8px;
+        padding-top: 12px;
+        padding-bottom: 12px;
+      }
+
+      .arena {
+        top: 106px;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .portfolio {
+        min-height: 0;
+      }
+
+      .hud {
+        grid-template-columns: 1fr auto;
+        gap: 12px 8px;
+        min-height: 112px;
+        padding: 12px 16px 10px;
+      }
+
+      .identity-mark {
+        width: 28px;
+        height: 28px;
+        font-size: 10px;
+      }
+
+      .identity-name {
+        font-size: 11px;
+      }
+
+      .identity-track {
+        font-size: 7px;
+      }
+
+      .filters {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        gap: 2px;
+      }
+
+      .filters .control {
+        min-height: 28px;
+        padding: 0 8px;
+        font-size: 8px;
+      }
+
+      .actions {
+        gap: 3px;
+      }
+
+      .actions .control {
+        min-height: 29px;
+        padding: 0 7px;
+        font-size: 8px;
+      }
+
+      .actions .contact {
+        margin-left: 2px;
+      }
+
+      .arena {
+        top: 112px;
+      }
+
+      .instrument {
+        left: 17px;
+      }
+
+      .compass {
+        width: 42px;
+        height: 42px;
+        font-size: 8px;
+      }
+
+      .compass::before {
+        width: 50px;
+      }
+
+      .compass::after {
+        height: 50px;
+      }
+
+      .corner-label {
+        top: 126px;
+        right: 16px;
+        font-size: 7px;
+      }
+
+      .footer {
+        right: 16px;
+        bottom: 15px;
+        left: 16px;
+      }
+
+      .footer-meta {
+        gap: 8px;
+      }
+
+      .hud-meta {
+        font-size: 7px;
+      }
+
+      .arena-caption {
+        font-size: 7px;
+      }
+
+      .project-body {
+        width: 164px;
+        height: 112px;
+        gap: 6px;
+        padding: 10px 11px;
+      }
+
+      .project-title {
+        font-size: 11px;
+      }
+
+      .project-tagline {
+        font-size: 7px;
+      }
+
+      .project-metric {
+        font-size: 6px;
+      }
+
+      .skill-body {
+        width: 72px;
+        height: 46px;
+        padding: 0 10px;
+      }
+
+      .skill-name {
+        font-size: 8px;
+      }
+
+      .side-panel {
+        width: 100vw;
+      }
+
+      .panel-header {
+        gap: 12px;
+        padding: 20px 18px 17px;
+      }
+
+      .panel-title {
+        font-size: 20px;
+      }
+
+      .panel-scroll {
+        padding: 20px 18px 28px;
+      }
+
+      .profile-modal {
+        max-height: calc(100vh - 24px);
+      }
+
+      .contact-card {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+
+    @media (max-height: 520px) {
+      .hud {
+        min-height: 0;
+        padding-top: 8px;
+        padding-bottom: 8px;
+        row-gap: 4px;
+      }
+
+      .filters .control,
+      .actions .control {
+        min-height: 26px;
+      }
+
+      .arena {
+        top: 82px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="portfolio" aria-label="Interactive engineering portfolio">
+    <div class="blueprint-grid" aria-hidden="true"></div>
+
+    <header class="hud">
+      <div class="identity" aria-label="Portfolio identity">
+        <div class="identity-mark" aria-hidden="true"><span>R</span></div>
+        <div class="identity-copy">
+          <p class="identity-name">SYSTEMS ENGINEER</p>
+          <p class="identity-track">AI &amp; DATA SCIENCE // GATE 2027 CS/IT</p>
+        </div>
+      </div>
+
+      <nav class="filters" aria-label="Arena filters">
+        <button class="control is-selected" type="button" data-filter="all" aria-pressed="true">ALL</button>
+        <button class="control" type="button" data-filter="projects" aria-pressed="false">PROJECTS ONLY</button>
+        <button class="control" type="button" data-filter="skills" aria-pressed="false">SKILLS ONLY</button>
+      </nav>
+
+      <div class="actions" aria-label="Physics controls">
+        <button class="control" id="zero-g" type="button" aria-pressed="false">ZERO-G</button>
+        <button class="control is-active" id="gravity-drop" type="button" aria-pressed="true">GRAVITY DROP</button>
+        <button class="control" id="reset-arena" type="button">RESET ARENA</button>
+        <button class="control contact" id="profile-contact" type="button">PROFILE / CONTACT <span aria-hidden="true">↗</span></button>
+      </div>
+    </header>
+
+    <section class="arena" aria-label="Blueprint arena">
+      <div class="body-layer" aria-label="Physics bodies"></div>
+      <svg class="tether-layer" aria-hidden="true" focusable="false">
+        <g class="tether-lines"></g>
+      </svg>
+      <div class="force-field" aria-hidden="true">
+        <i class="force-mark" style="--x: 18%; --y: 17%"></i>
+        <i class="force-mark" style="--x: 50%; --y: 17%"></i>
+        <i class="force-mark" style="--x: 82%; --y: 17%"></i>
+        <i class="force-mark" style="--x: 18%; --y: 50%"></i>
+        <i class="force-mark" style="--x: 50%; --y: 50%"></i>
+        <i class="force-mark" style="--x: 82%; --y: 50%"></i>
+        <i class="force-mark" style="--x: 18%; --y: 83%"></i>
+        <i class="force-mark" style="--x: 50%; --y: 83%"></i>
+        <i class="force-mark" style="--x: 82%; --y: 83%"></i>
+      </div>
+      <div class="axis axis-horizontal" aria-hidden="true"></div>
+      <div class="axis axis-vertical" aria-hidden="true"></div>
+      <div class="origin" aria-hidden="true"></div>
+      <p class="arena-caption">RIGID-BODY FIELD // COLLISION SIMULATION ACTIVE</p>
+
+      <aside class="instrument" aria-label="Gravity compass">
+        <div class="compass" id="gravity-compass" role="img" aria-label="Gravity direction 0 degrees">
+          <span class="compass-vector" aria-hidden="true"></span>
+          <span class="compass-value" id="gravity-angle" aria-live="polite">0°</span>
+        </div>
+        <p class="edge-label">GRAVITY VECTOR</p>
+      </aside>
+
+      <p class="corner-label"><span>SYS.FIELD</span> / 16 OBJECTS</p>
+    </section>
+
+    <footer class="footer">
+      <div class="status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <p class="status-label">PHYSICS ENGINE // 16 BODIES ACTIVE</p>
+      </div>
+      <div class="footer-meta" aria-label="Viewport metadata">
+        <p class="hud-meta">MODE: ENGINEERING</p>
+        <p class="hud-meta">VIEW: ORTHOGRAPHIC</p>
+      </div>
+    </footer>
+
+    <div class="panel-backdrop" id="panel-backdrop" hidden></div>
+
+    <aside class="side-panel" id="project-drawer" role="dialog" aria-modal="true" aria-labelledby="project-drawer-title" hidden>
+      <header class="panel-header">
+        <div class="panel-heading">
+          <p class="panel-kicker" id="project-drawer-kicker">PROJECT BLUEPRINT</p>
+          <h2 class="panel-title" id="project-drawer-title"></h2>
+        </div>
+        <button class="panel-close" type="button" aria-label="Close project blueprint">×</button>
+      </header>
+      <div class="panel-scroll" id="project-drawer-content"></div>
+    </aside>
+
+    <aside class="side-panel" id="skill-drawer" role="dialog" aria-modal="true" aria-labelledby="skill-drawer-title" hidden>
+      <header class="panel-header">
+        <div class="panel-heading">
+          <p class="panel-kicker" id="skill-drawer-kicker">SKILL USAGE</p>
+          <h2 class="panel-title" id="skill-drawer-title"></h2>
+        </div>
+        <button class="panel-close" type="button" aria-label="Close skill usage">×</button>
+      </header>
+      <div class="panel-scroll" id="skill-drawer-content"></div>
+    </aside>
+
+    <section class="profile-modal" id="profile-modal" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title" hidden>
+      <header class="panel-header">
+        <div class="panel-heading">
+          <p class="panel-kicker">ENGINEER PROFILE / CONTACT</p>
+          <h2 class="panel-title" id="profile-modal-title"></h2>
+        </div>
+        <button class="panel-close" type="button" aria-label="Close profile">×</button>
+      </header>
+      <div class="panel-scroll" id="profile-modal-content"></div>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    /* CONFIG / DATA */
+    const CONFIG = Object.freeze({
+      theme: {
+        background: "#090B0E",
+        surface: "#12161C",
+        cyan: "#00E5FF",
+        lime: "#B8FF00",
+      },
+      profile: Object.freeze({
+        name: "Systems Engineer",
+        email: "ravitejaadam27@gmail.com",
+        githubUrl: "https://github.com/ravitejaadam",
+        linkedinUrl: "",
+        resumeUrl: "",
+      }),
+      physics: {
+        gravityAngle: 0,
+        gravity: Object.freeze({ x: 0, y: 680 }),
+        gravityMagnitude: 680,
+        fixedStep: 1 / 120,
+        maxFrameTime: 0.05,
+        solverIterations: 4,
+        restitution: 0.34,
+        friction: 0.62,
+        wallRestitution: 0.38,
+        wallFriction: 0.55,
+        positionCorrection: 0.68,
+        penetrationSlop: 0.45,
+      },
+    });
+
+    const DATA = Object.freeze({
+      projects: Object.freeze([
+        Object.freeze({
+          id: "SYS_01",
+          title: "SemQuery Semantic SQL Proxy",
+          tagline: "Semantic SQL Query Optimizer & Caching Middleware Proxy",
+          metrics: Object.freeze(["<4ms Semantic Cache Hit", "AST + Vector Deduplication"]),
+          description: "Python-based semantic SQL query optimizer and caching middleware proxy built with FastAPI, sqlglot, sentence-transformers, ChromaDB, and SQLite. Parses and canonicalizes SQL Abstract Syntax Trees (AST), evaluates semantic similarity via vector embeddings, and serves cached responses in sub-4ms to eliminate redundant database round-trips.",
+          problem: "Semantically equivalent SQL requests can trigger redundant database round-trips. SemQuery canonicalizes and compares incoming queries so repeat or equivalent work can be served from a semantic cache.",
+          architecture: Object.freeze([
+            "FastAPI receives SQL requests through the middleware proxy.",
+            "sqlglot parses and canonicalizes the SQL Abstract Syntax Tree.",
+            "sentence-transformers embeddings and ChromaDB similarity search identify semantically equivalent queries.",
+            "SQLite stores cached responses; semantic cache hits are served in under 4ms.",
+          ]),
+          skillUsage: Object.freeze({
+            python: "Implements the query optimizer and semantic caching pipeline.",
+            fastapi: "Provides the API and middleware proxy for incoming SQL requests.",
+            chromadb: "Performs vector similarity lookup to identify semantically equivalent queries.",
+            sqlite: "Stores cached query responses for low-latency retrieval.",
+          }),
+          skills: Object.freeze(["python", "fastapi", "chromadb", "sqlite"]),
+        }),
+        Object.freeze({
+          id: "SYS_02",
+          title: "ICU Acute Deterioration Early-Warning System",
+          tagline: "Real-Time 1Hz Clinical Risk Prediction & Explainability Pipeline",
+          metrics: Object.freeze(["0.8808 ROC-AUC", "0.6673 PR-AUC", "<2ms TreeSHAP"]),
+          description: "Real-time clinical early-warning system forecasting patient acute deterioration 15–30 minutes ahead from continuous 1Hz MLLP-framed HL7 v2 vital sign streams (HR, O2Sat, SBP, MAP, DBP, Resp over TCP port 2575). Uses a Node.js sliding-window buffer and PostgreSQL schemas (alerts_and_predictions, telemetry_snapshots), an XGBoost model with 30-minute rolling window features and clinical ratios (Shock Index, SF ratio, ROX index), sub-2ms TreeSHAP explainability, stateful alert episode deduplication, and a React monitoring dashboard.",
+          problem: "Detect acute patient deterioration 15–30 minutes ahead from continuous bedside vital-sign telemetry while making predictions explainable and preventing duplicate alert episodes.",
+          architecture: Object.freeze([
+            "A Node.js sliding-window buffer ingests 1Hz MLLP-framed HL7 v2 vital signs over TCP port 2575.",
+            "Thirty-minute rolling features and clinical ratios feed an XGBoost risk model.",
+            "PostgreSQL stores alerts_and_predictions and telemetry_snapshots; alert episodes are deduplicated statefully.",
+            "TreeSHAP provides explanations in under 2ms, with results surfaced in a React monitoring dashboard.",
+          ]),
+          skillUsage: Object.freeze({
+            python: "Runs the clinical risk-model and explainability pipeline.",
+            xgboost: "Predicts acute deterioration from rolling vital-sign features and clinical ratios.",
+            treeshap: "Produces sub-2ms explanations for model predictions.",
+            nodejs: "Buffers continuous 1Hz HL7 telemetry with a sliding window.",
+            postgresql: "Persists alert/prediction records and telemetry snapshots.",
+            react: "Presents live predictions and alerts in the monitoring dashboard.",
+          }),
+          skills: Object.freeze(["python", "xgboost", "treeshap", "nodejs", "postgresql", "react"]),
+        }),
+        Object.freeze({
+          id: "SYS_03",
+          title: "TurmiScan AI",
+          tagline: "Computer Vision & Deep Learning Turmeric Quality/Disease Diagnostic Engine",
+          metrics: Object.freeze(["Foliar & Rhizome Diagnostics", "Real-Time Inference"]),
+          description: "Computer vision and deep learning application for detecting turmeric leaf diseases and evaluating crop/rhizome quality from images, pairing image preprocessing and feature extraction with neural classification and actionable agronomic insights.",
+          problem: "Diagnose turmeric leaf disease and evaluate crop/rhizome quality from images, turning visual input into actionable agronomic insights.",
+          architecture: Object.freeze([
+            "Image preprocessing and feature extraction prepare leaf and rhizome images.",
+            "A PyTorch neural classifier performs disease and quality inference.",
+            "FastAPI exposes the diagnostic pipeline for real-time inference.",
+            "Results provide foliar/rhizome assessments and actionable agronomic insights.",
+          ]),
+          skillUsage: Object.freeze({
+            python: "Connects image preparation, inference, and diagnostic result handling.",
+            pytorch: "Runs the neural classifier for disease and crop-quality diagnostics.",
+            opencv: "Supports image preprocessing and visual feature extraction.",
+            fastapi: "Exposes the image diagnostic engine for real-time inference.",
+          }),
+          skills: Object.freeze(["python", "pytorch", "opencv", "fastapi"]),
+        }),
+        Object.freeze({
+          id: "SYS_04",
+          title: "Windows AI Voice Assistant",
+          tagline: "OS-Level Conversational Automation & Hands-Free Desktop Agent",
+          metrics: Object.freeze(["Low-Latency STT & Intent", "Windows Desktop Automation"]),
+          description: "Desktop-native AI voice assistant for Windows that combines speech recognition, intent routing, and OS-level automation for hands-free app control, file/system actions, and contextual assistant workflows.",
+          problem: "Enable hands-free desktop control on Windows by translating spoken requests into contextual assistant workflows and operating-system actions.",
+          architecture: Object.freeze([
+            "Speech recognition converts voice input into text.",
+            "Intent routing maps the request to an assistant workflow.",
+            "FastAPI supports the service boundary for assistant requests.",
+            "Windows desktop automation performs app, file, and system actions.",
+          ]),
+          skillUsage: Object.freeze({
+            python: "Implements assistant orchestration, intent routing, and Windows automation.",
+            "whisper-speech": "Provides speech recognition for hands-free voice input.",
+            fastapi: "Supports the assistant API and request-routing layer.",
+          }),
+          skills: Object.freeze(["python", "whisper-speech", "fastapi"]),
+        }),
+      ]),
+      skills: Object.freeze([
+        Object.freeze({ id: "python", name: "Python", projects: Object.freeze(["SYS_01", "SYS_02", "SYS_03", "SYS_04"]) }),
+        Object.freeze({ id: "fastapi", name: "FastAPI", projects: Object.freeze(["SYS_01", "SYS_03", "SYS_04"]) }),
+        Object.freeze({ id: "xgboost", name: "XGBoost", projects: Object.freeze(["SYS_02"]) }),
+        Object.freeze({ id: "treeshap", name: "TreeSHAP", projects: Object.freeze(["SYS_02"]) }),
+        Object.freeze({ id: "postgresql", name: "PostgreSQL", projects: Object.freeze(["SYS_02"]) }),
+        Object.freeze({ id: "chromadb", name: "ChromaDB", projects: Object.freeze(["SYS_01"]) }),
+        Object.freeze({ id: "nodejs", name: "Node.js", projects: Object.freeze(["SYS_02"]) }),
+        Object.freeze({ id: "react", name: "React", projects: Object.freeze(["SYS_02"]) }),
+        Object.freeze({ id: "pytorch", name: "PyTorch", projects: Object.freeze(["SYS_03"]) }),
+        Object.freeze({ id: "opencv", name: "OpenCV", projects: Object.freeze(["SYS_03"]) }),
+        Object.freeze({ id: "whisper-speech", name: "Whisper / Speech", projects: Object.freeze(["SYS_04"]) }),
+        Object.freeze({ id: "sqlite", name: "SQLite", projects: Object.freeze(["SYS_01"]) }),
+      ]),
+    });
+
+    /* RENDERER */
+    const Renderer = (() => {
+      const layer = document.querySelector(".body-layer");
+      const arena = layer.parentElement;
+      const tetherSvg = document.querySelector(".tether-layer");
+      const tetherGroup = document.querySelector(".tether-lines");
+      let tetherTargets = [];
+      let tetherLines = [];
+
+      function createProjectElement(project) {
+        const element = document.createElement("article");
+        element.className = "physics-body project-body";
+        element.dataset.bodyId = project.id;
+        element.dataset.bodyType = "project";
+        element.dataset.skills = project.skills.join(" ");
+        element.tabIndex = 0;
+        element.setAttribute("role", "button");
+        element.setAttribute("aria-label", `${project.id}: ${project.title}`);
+
+        const head = document.createElement("div");
+        head.className = "project-head";
+        const id = document.createElement("span");
+        id.className = "project-id";
+        id.textContent = project.id;
+        const corner = document.createElement("span");
+        corner.className = "project-corner";
+        corner.setAttribute("aria-hidden", "true");
+        corner.textContent = "◇";
+        head.append(id, corner);
+
+        const title = document.createElement("h2");
+        title.className = "project-title";
+        title.textContent = project.title;
+        const tagline = document.createElement("p");
+        tagline.className = "project-tagline";
+        tagline.textContent = project.tagline;
+
+        const metrics = document.createElement("div");
+        metrics.className = "project-metrics";
+        metrics.setAttribute("aria-label", "Project metrics");
+        project.metrics.forEach((metric) => {
+          const item = document.createElement("span");
+          item.className = "project-metric";
+          item.textContent = metric;
+          metrics.append(item);
+        });
+
+        element.append(head, title, tagline, metrics);
+        return element;
+      }
+
+      function createSkillElement(skill, index) {
+        const element = document.createElement("div");
+        element.className = "physics-body skill-body";
+        element.dataset.bodyId = skill.id;
+        element.dataset.bodyType = "skill";
+        element.dataset.projects = skill.projects.join(" ");
+        element.tabIndex = 0;
+        element.setAttribute("role", "button");
+        element.setAttribute("aria-label", `Technical skill: ${skill.name}`);
+
+        const name = document.createElement("span");
+        name.className = "skill-name";
+        name.textContent = skill.name;
+        const sequence = document.createElement("span");
+        sequence.className = "skill-index";
+        sequence.setAttribute("aria-hidden", "true");
+        sequence.textContent = `SKL_${String(index + 1).padStart(2, "0")}`;
+        element.append(name, sequence);
+        return element;
+      }
+
+      function render(bodies) {
+        for (const body of bodies) {
+          body.element.style.transform = `translate3d(${body.position.x}px, ${body.position.y}px, 0) translate(-50%, -50%) rotate(${body.angle}rad)`;
+        }
+        renderTethers(bodies);
+      }
+
+      function renderTethers(bodies) {
+        if (tetherTargets.length === 0) return;
+        const byId = new Map(bodies.map((body) => [body.id, body]));
+        const source = byId.get(tetherTargets[0].sourceId);
+        if (!source) return;
+
+        const width = Math.max(1, arena.clientWidth);
+        const height = Math.max(1, arena.clientHeight);
+        tetherSvg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+        for (const tether of tetherTargets) {
+          const target = byId.get(tether.targetId);
+          const line = tether.line;
+          if (!target) continue;
+          line.setAttribute("x1", String(source.position.x));
+          line.setAttribute("y1", String(source.position.y));
+          line.setAttribute("x2", String(target.position.x));
+          line.setAttribute("y2", String(target.position.y));
+        }
+      }
+
+      function setInteraction(state) {
+        const sourceId = state ? state.sourceId : null;
+        const targets = state ? new Set(state.targetIds) : new Set();
+        for (const element of layer.querySelectorAll(".physics-body")) {
+          const id = element.dataset.bodyId;
+          const isSource = id === sourceId;
+          const isTarget = targets.has(id);
+          const isDimmed = Boolean(state && state.mode === "skill"
+            && (element.dataset.bodyType === "project" ? !isTarget : !isSource));
+          element.classList.toggle("is-focused", isSource);
+          element.classList.toggle("is-linked", Boolean(state && state.mode === "project" && isTarget));
+          element.classList.toggle("is-highlighted", Boolean(state && state.mode === "skill" && isTarget));
+          element.classList.toggle("is-dimmed", isDimmed);
+        }
+
+        tetherGroup.replaceChildren();
+        tetherTargets = [];
+        if (!state) return;
+
+        for (const targetId of state.targetIds) {
+          const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+          line.setAttribute("class", "tether-line");
+          tetherGroup.append(line);
+          tetherTargets.push({ sourceId: state.sourceId, targetId, line });
+        }
+      }
+
+      function setFilter(filter) {
+        for (const element of layer.querySelectorAll(".physics-body")) {
+          const matches = filter === "all"
+            || (filter === "projects" && element.dataset.bodyType === "project")
+            || (filter === "skills" && element.dataset.bodyType === "skill");
+          element.classList.toggle("is-filtered", !matches);
+          element.setAttribute("aria-hidden", String(!matches));
+          element.tabIndex = matches ? 0 : -1;
+        }
+      }
+
+      return Object.freeze({
+        clear() {
+          layer.replaceChildren();
+        },
+        append(element) {
+          layer.append(element);
+        },
+        createProject: createProjectElement,
+        createSkill: createSkillElement,
+        render,
+        setInteraction,
+        setFilter,
+      });
+    })();
+
+    /* PHYSICS ENGINE */
+    const PhysicsEngine = (() => {
+      const arena = document.querySelector(".arena");
+      const physics = CONFIG.physics;
+      const bodies = [];
+      let activeBodies = [];
+      let bounds = { width: 0, height: 0 };
+      let animationFrame = 0;
+      let previousTime = 0;
+      let accumulator = 0;
+      let activeFilter = "all";
+      let resizeObserver = null;
+      let randomState = 0x5EED2027;
+      let gravityAngle = physics.gravityAngle;
+      let gravityMagnitude = physics.gravityMagnitude;
+      let gravity = { x: physics.gravity.x, y: physics.gravity.y };
+
+      function random() {
+        randomState = (randomState * 1664525 + 1013904223) >>> 0;
+        return randomState / 0x100000000;
+      }
+
+      function makeLocalVertices(width, height, kind) {
+        if (kind === "project") {
+          return [
+            { x: -width / 2, y: -height / 2 },
+            { x: width / 2, y: -height / 2 },
+            { x: width / 2, y: height / 2 },
+            { x: -width / 2, y: height / 2 },
+          ];
+        }
+
+        return [
+          { x: -width * 0.3, y: -height / 2 },
+          { x: width * 0.3, y: -height / 2 },
+          { x: width / 2, y: -height * 0.3 },
+          { x: width / 2, y: height * 0.3 },
+          { x: width * 0.3, y: height / 2 },
+          { x: -width * 0.3, y: height / 2 },
+          { x: -width / 2, y: height * 0.3 },
+          { x: -width / 2, y: -height * 0.3 },
+        ];
+      }
+
+      function addBody({ id, kind, element, homeX, homeY }) {
+        Renderer.append(element);
+        const width = element.offsetWidth;
+        const height = element.offsetHeight;
+        const mass = Math.max(0.25, width * height * 0.000085);
+        const inertia = mass * (width * width + height * height) / 12;
+
+        bodies.push({
+          id,
+          kind,
+          element,
+          width,
+          height,
+          mass,
+          inertia,
+          inverseMass: 1 / mass,
+          inverseInertia: 1 / inertia,
+          restitution: physics.restitution,
+          friction: physics.friction,
+          localVertices: makeLocalVertices(width, height, kind),
+          position: { x: homeX * bounds.width, y: homeY * bounds.height },
+          velocity: { x: (random() - 0.5) * 28, y: (random() - 0.5) * 16 },
+          angle: (random() - 0.5) * 0.12,
+          angularVelocity: (random() - 0.5) * 0.5,
+          dragged: false,
+          magnetized: false,
+          filtered: false,
+        });
+      }
+
+      function createBodies() {
+        bounds = { width: arena.clientWidth, height: arena.clientHeight };
+        Renderer.clear();
+        bodies.length = 0;
+        randomState = 0x5EED2027;
+
+        DATA.projects.forEach((project, index) => {
+          const column = index % 2;
+          const row = Math.floor(index / 2);
+          addBody({
+            id: project.id,
+            kind: "project",
+            element: Renderer.createProject(project),
+            homeX: column === 0 ? 0.25 : 0.75,
+            homeY: row === 0 ? 0.17 : 0.43,
+          });
+        });
+
+        DATA.skills.forEach((skill, index) => {
+          const column = index % 4;
+          const row = Math.floor(index / 4);
+          addBody({
+            id: skill.id,
+            kind: "skill",
+            element: Renderer.createSkill(skill, index),
+            homeX: (column + 0.5) / 4,
+            homeY: 0.61 + row * 0.14,
+          });
+        });
+        setFilter(activeFilter);
+        Renderer.setFilter(activeFilter);
+      }
+
+      function setFilter(filter) {
+        activeFilter = filter;
+        for (const body of bodies) {
+          body.filtered = filter !== "all"
+            && ((filter === "projects" && body.kind !== "project")
+              || (filter === "skills" && body.kind !== "skill"));
+        }
+        activeBodies = bodies.filter((body) => !body.filtered);
+      }
+
+      function worldVertices(body) {
+        const cosine = Math.cos(body.angle);
+        const sine = Math.sin(body.angle);
+        return body.localVertices.map((vertex) => ({
+          x: body.position.x + vertex.x * cosine - vertex.y * sine,
+          y: body.position.y + vertex.x * sine + vertex.y * cosine,
+        }));
+      }
+
+      function projectVertices(vertices, axis) {
+        let min = Infinity;
+        let max = -Infinity;
+        for (const vertex of vertices) {
+          const projection = vertex.x * axis.x + vertex.y * axis.y;
+          min = Math.min(min, projection);
+          max = Math.max(max, projection);
+        }
+        return { min, max };
+      }
+
+      function supportPoint(vertices, direction) {
+        let greatest = -Infinity;
+        let x = 0;
+        let y = 0;
+        let count = 0;
+        for (const vertex of vertices) {
+          const projection = vertex.x * direction.x + vertex.y * direction.y;
+          if (projection > greatest + 0.01) {
+            greatest = projection;
+            x = vertex.x;
+            y = vertex.y;
+            count = 1;
+          } else if (Math.abs(projection - greatest) <= 0.01) {
+            x += vertex.x;
+            y += vertex.y;
+            count += 1;
+          }
+        }
+        return { x: x / count, y: y / count };
+      }
+
+      function cross(vectorA, vectorB) {
+        return vectorA.x * vectorB.y - vectorA.y * vectorB.x;
+      }
+
+      function pointVelocity(body, arm) {
+        return {
+          x: body.velocity.x - body.angularVelocity * arm.y,
+          y: body.velocity.y + body.angularVelocity * arm.x,
+        };
+      }
+
+      function applyPairImpulse(a, b, contact, normal, restitution, friction) {
+        const armA = { x: contact.x - a.position.x, y: contact.y - a.position.y };
+        const armB = { x: contact.x - b.position.x, y: contact.y - b.position.y };
+        const velocityA = pointVelocity(a, armA);
+        const velocityB = pointVelocity(b, armB);
+        const relativeVelocity = {
+          x: velocityB.x - velocityA.x,
+          y: velocityB.y - velocityA.y,
+        };
+        const normalSpeed = relativeVelocity.x * normal.x + relativeVelocity.y * normal.y;
+        if (normalSpeed >= 0) return;
+
+        const armNormalA = cross(armA, normal);
+        const armNormalB = cross(armB, normal);
+        const normalDenominator = a.inverseMass + b.inverseMass
+          + armNormalA * armNormalA * a.inverseInertia
+          + armNormalB * armNormalB * b.inverseInertia;
+        const normalImpulse = -(1 + restitution) * normalSpeed / normalDenominator;
+        const impulseX = normal.x * normalImpulse;
+        const impulseY = normal.y * normalImpulse;
+
+        a.velocity.x -= impulseX * a.inverseMass;
+        a.velocity.y -= impulseY * a.inverseMass;
+        a.angularVelocity -= cross(armA, { x: impulseX, y: impulseY }) * a.inverseInertia;
+        b.velocity.x += impulseX * b.inverseMass;
+        b.velocity.y += impulseY * b.inverseMass;
+        b.angularVelocity += cross(armB, { x: impulseX, y: impulseY }) * b.inverseInertia;
+
+        const tangentVelocity = {
+          x: relativeVelocity.x - normal.x * normalSpeed,
+          y: relativeVelocity.y - normal.y * normalSpeed,
+        };
+        const tangentLength = Math.hypot(tangentVelocity.x, tangentVelocity.y);
+        if (tangentLength < 1e-5) return;
+        const tangent = {
+          x: tangentVelocity.x / tangentLength,
+          y: tangentVelocity.y / tangentLength,
+        };
+        const armTangentA = cross(armA, tangent);
+        const armTangentB = cross(armB, tangent);
+        const tangentDenominator = a.inverseMass + b.inverseMass
+          + armTangentA * armTangentA * a.inverseInertia
+          + armTangentB * armTangentB * b.inverseInertia;
+        let tangentImpulse = -(relativeVelocity.x * tangent.x + relativeVelocity.y * tangent.y)
+          / tangentDenominator;
+        const maximumFriction = normalImpulse * friction;
+        tangentImpulse = Math.max(-maximumFriction, Math.min(maximumFriction, tangentImpulse));
+        const frictionX = tangent.x * tangentImpulse;
+        const frictionY = tangent.y * tangentImpulse;
+
+        a.velocity.x -= frictionX * a.inverseMass;
+        a.velocity.y -= frictionY * a.inverseMass;
+        a.angularVelocity -= cross(armA, { x: frictionX, y: frictionY }) * a.inverseInertia;
+        b.velocity.x += frictionX * b.inverseMass;
+        b.velocity.y += frictionY * b.inverseMass;
+        b.angularVelocity += cross(armB, { x: frictionX, y: frictionY }) * b.inverseInertia;
+      }
+
+      function resolvePair(a, b) {
+        const verticesA = worldVertices(a);
+        const verticesB = worldVertices(b);
+        let minimumOverlap = Infinity;
+        let collisionNormal = null;
+
+        for (const vertices of [verticesA, verticesB]) {
+          for (let index = 0; index < vertices.length; index += 1) {
+            const start = vertices[index];
+            const end = vertices[(index + 1) % vertices.length];
+            const edge = { x: end.x - start.x, y: end.y - start.y };
+            const edgeLength = Math.hypot(edge.x, edge.y);
+            if (edgeLength < 1e-8) continue;
+            const axis = { x: -edge.y / edgeLength, y: edge.x / edgeLength };
+            const projectionA = projectVertices(verticesA, axis);
+            const projectionB = projectVertices(verticesB, axis);
+            const overlap = Math.min(projectionA.max, projectionB.max)
+              - Math.max(projectionA.min, projectionB.min);
+            if (overlap <= 0) return;
+            if (overlap < minimumOverlap) {
+              minimumOverlap = overlap;
+              collisionNormal = axis;
+            }
+          }
+        }
+
+        if (!collisionNormal) return;
+        const centerDifference = {
+          x: b.position.x - a.position.x,
+          y: b.position.y - a.position.y,
+        };
+        if (centerDifference.x * collisionNormal.x + centerDifference.y * collisionNormal.y < 0) {
+          collisionNormal.x *= -1;
+          collisionNormal.y *= -1;
+        }
+
+        const inverseMassSum = a.inverseMass + b.inverseMass;
+        const correction = Math.max(minimumOverlap - physics.penetrationSlop, 0)
+          * physics.positionCorrection / inverseMassSum;
+        a.position.x -= collisionNormal.x * correction * a.inverseMass;
+        a.position.y -= collisionNormal.y * correction * a.inverseMass;
+        b.position.x += collisionNormal.x * correction * b.inverseMass;
+        b.position.y += collisionNormal.y * correction * b.inverseMass;
+
+        const pointA = supportPoint(verticesA, collisionNormal);
+        const pointB = supportPoint(verticesB, { x: -collisionNormal.x, y: -collisionNormal.y });
+        const contact = { x: (pointA.x + pointB.x) / 2, y: (pointA.y + pointB.y) / 2 };
+        applyPairImpulse(
+          a,
+          b,
+          contact,
+          collisionNormal,
+          Math.min(a.restitution, b.restitution),
+          Math.sqrt(a.friction * b.friction),
+        );
+      }
+
+      function applyWallImpulse(body, contact, normal) {
+        const arm = { x: contact.x - body.position.x, y: contact.y - body.position.y };
+        const velocity = pointVelocity(body, arm);
+        const normalSpeed = velocity.x * normal.x + velocity.y * normal.y;
+        if (normalSpeed >= 0) return;
+
+        const armNormal = cross(arm, normal);
+        const denominator = body.inverseMass + armNormal * armNormal * body.inverseInertia;
+        const impulseMagnitude = -(1 + physics.wallRestitution) * normalSpeed / denominator;
+        const impulse = { x: normal.x * impulseMagnitude, y: normal.y * impulseMagnitude };
+        body.velocity.x += impulse.x * body.inverseMass;
+        body.velocity.y += impulse.y * body.inverseMass;
+        body.angularVelocity += cross(arm, impulse) * body.inverseInertia;
+
+        const tangent = { x: -normal.y, y: normal.x };
+        const tangentSpeed = velocity.x * tangent.x + velocity.y * tangent.y;
+        const armTangent = cross(arm, tangent);
+        const tangentDenominator = body.inverseMass + armTangent * armTangent * body.inverseInertia;
+        const tangentImpulse = Math.max(
+          -impulseMagnitude * physics.wallFriction,
+          Math.min(impulseMagnitude * physics.wallFriction, -tangentSpeed / tangentDenominator),
+        );
+        body.velocity.x += tangent.x * tangentImpulse * body.inverseMass;
+        body.velocity.y += tangent.y * tangentImpulse * body.inverseMass;
+        body.angularVelocity += armTangent * tangentImpulse * body.inverseInertia;
+      }
+
+      function resolveWalls(body) {
+        const halfWidth = Math.abs(Math.cos(body.angle)) * body.width / 2
+          + Math.abs(Math.sin(body.angle)) * body.height / 2;
+        const halfHeight = Math.abs(Math.sin(body.angle)) * body.width / 2
+          + Math.abs(Math.cos(body.angle)) * body.height / 2;
+        if (halfWidth * 2 >= bounds.width) {
+          body.position.x = bounds.width / 2;
+          body.velocity.x = 0;
+        }
+        if (halfHeight * 2 >= bounds.height) {
+          body.position.y = bounds.height / 2;
+          body.velocity.y = 0;
+        }
+
+        const left = Math.min(8, bounds.width / 2);
+        const right = Math.max(left, bounds.width - 8);
+        const top = Math.min(8, bounds.height / 2);
+        const bottom = Math.max(top, bounds.height - 8);
+        for (const vertex of worldVertices(body)) {
+          if (halfWidth * 2 < bounds.width && vertex.x < left) {
+            const penetration = left - vertex.x;
+            body.position.x += penetration;
+            applyWallImpulse(body, vertex, { x: 1, y: 0 });
+          } else if (halfWidth * 2 < bounds.width && vertex.x > right) {
+            const penetration = vertex.x - right;
+            body.position.x -= penetration;
+            applyWallImpulse(body, vertex, { x: -1, y: 0 });
+          }
+          if (halfHeight * 2 < bounds.height && vertex.y < top) {
+            const penetration = top - vertex.y;
+            body.position.y += penetration;
+            applyWallImpulse(body, vertex, { x: 0, y: 1 });
+          } else if (halfHeight * 2 < bounds.height && vertex.y > bottom) {
+            const penetration = vertex.y - bottom;
+            body.position.y -= penetration;
+            applyWallImpulse(body, vertex, { x: 0, y: -1 });
+          }
+        }
+      }
+
+      function simulateStep(deltaTime) {
+        for (const body of activeBodies) {
+          if (body.magnetized) {
+            const displacementX = bounds.width / 2 - body.position.x;
+            const displacementY = bounds.height / 2 - body.position.y;
+            body.velocity.x += (displacementX * 38 - body.velocity.x * 12) * deltaTime;
+            body.velocity.y += (displacementY * 38 - body.velocity.y * 12) * deltaTime;
+            body.position.x += body.velocity.x * deltaTime;
+            body.position.y += body.velocity.y * deltaTime;
+            body.angle = 0;
+            body.angularVelocity = 0;
+          } else if (!body.dragged) {
+            body.velocity.x += gravity.x * deltaTime;
+            body.velocity.y += gravity.y * deltaTime;
+            body.position.x += body.velocity.x * deltaTime;
+            body.position.y += body.velocity.y * deltaTime;
+            body.angle += body.angularVelocity * deltaTime;
+            body.velocity.x *= Math.exp(-0.12 * deltaTime);
+            body.velocity.y *= Math.exp(-0.12 * deltaTime);
+            body.angularVelocity *= Math.exp(-0.18 * deltaTime);
+          }
+        }
+
+        for (let iteration = 0; iteration < physics.solverIterations; iteration += 1) {
+          for (const body of activeBodies) {
+            if (!body.dragged && !body.magnetized) resolveWalls(body);
+          }
+          for (let first = 0; first < activeBodies.length; first += 1) {
+            for (let second = first + 1; second < activeBodies.length; second += 1) {
+              if (!activeBodies[first].dragged && !activeBodies[second].dragged
+                && !activeBodies[first].magnetized && !activeBodies[second].magnetized) {
+                resolvePair(activeBodies[first], activeBodies[second]);
+              }
+            }
+          }
+        }
+        for (const body of activeBodies) {
+          if (!body.dragged && !body.magnetized) resolveWalls(body);
+        }
+      }
+
+      function frame(time) {
+        if (!previousTime) previousTime = time;
+        const frameTime = Math.min((time - previousTime) / 1000, physics.maxFrameTime);
+        previousTime = time;
+        accumulator += frameTime;
+
+        while (accumulator >= physics.fixedStep) {
+          simulateStep(physics.fixedStep);
+          accumulator -= physics.fixedStep;
+        }
+        Renderer.render(bodies);
+        animationFrame = window.requestAnimationFrame(frame);
+      }
+
+      function clampCenter(position, halfExtent, dimension) {
+        const extent = Math.min(halfExtent, dimension / 2);
+        return Math.max(extent, Math.min(dimension - extent, position));
+      }
+
+      function resize() {
+        const previousBounds = bounds;
+        bounds = { width: arena.clientWidth, height: arena.clientHeight };
+        if (bounds.width <= 0 || bounds.height <= 0) return;
+
+        for (const body of bodies) {
+          const relativeX = previousBounds.width > 0
+            ? body.position.x / previousBounds.width
+            : 0.5;
+          const relativeY = previousBounds.height > 0
+            ? body.position.y / previousBounds.height
+            : 0.5;
+          body.width = body.element.offsetWidth;
+          body.height = body.element.offsetHeight;
+          body.mass = Math.max(0.25, body.width * body.height * 0.000085);
+          body.inertia = body.mass * (body.width * body.width + body.height * body.height) / 12;
+          body.inverseMass = 1 / body.mass;
+          body.inverseInertia = 1 / body.inertia;
+          body.localVertices = makeLocalVertices(body.width, body.height, body.kind);
+          const halfWidth = Math.abs(Math.cos(body.angle)) * body.width / 2
+            + Math.abs(Math.sin(body.angle)) * body.height / 2;
+          const halfHeight = Math.abs(Math.sin(body.angle)) * body.width / 2
+            + Math.abs(Math.cos(body.angle)) * body.height / 2;
+          body.position.x = clampCenter(relativeX * bounds.width, halfWidth, bounds.width);
+          body.position.y = clampCenter(relativeY * bounds.height, halfHeight, bounds.height);
+          if (halfWidth * 2 >= bounds.width) body.velocity.x = 0;
+          if (halfHeight * 2 >= bounds.height) body.velocity.y = 0;
+        }
+        Renderer.render(bodies);
+      }
+
+      function getGravityState() {
+        return { angle: gravityAngle, magnitude: gravityMagnitude };
+      }
+
+      function setGravityAngle(angle) {
+        gravityAngle = ((angle % 360) + 360) % 360;
+        const radians = gravityAngle * Math.PI / 180;
+        gravity = {
+          x: Math.sin(radians) * gravityMagnitude,
+          y: Math.cos(radians) * gravityMagnitude,
+        };
+        return getGravityState();
+      }
+
+      function setGravityMagnitude(magnitude) {
+        gravityMagnitude = Math.max(0, magnitude);
+        const radians = gravityAngle * Math.PI / 180;
+        gravity = {
+          x: Math.sin(radians) * gravityMagnitude,
+          y: Math.cos(radians) * gravityMagnitude,
+        };
+        return getGravityState();
+      }
+
+      function getBody(element) {
+        return bodies.find((body) => body.element === element) || null;
+      }
+
+      function getBodyById(id) {
+        return bodies.find((body) => body.id === id) || null;
+      }
+
+      function focusBody(body) {
+        body.dragged = false;
+        body.magnetized = true;
+        body.velocity.x = 0;
+        body.velocity.y = 0;
+        body.angularVelocity = 0;
+        body.angle = 0;
+      }
+
+      function releaseFocus(body) {
+        if (!body || !body.magnetized) return;
+        body.magnetized = false;
+        body.velocity.x = 0;
+        body.velocity.y = 0;
+        body.angularVelocity = 0;
+      }
+
+      function toArenaPoint(clientX, clientY) {
+        const rect = arena.getBoundingClientRect();
+        return { x: clientX - rect.left, y: clientY - rect.top };
+      }
+
+      function beginDrag(body) {
+        body.magnetized = false;
+        body.dragged = true;
+        body.velocity.x = 0;
+        body.velocity.y = 0;
+        body.angularVelocity = 0;
+      }
+
+      function dragTo(body, x, y) {
+        const cosine = Math.abs(Math.cos(body.angle));
+        const sine = Math.abs(Math.sin(body.angle));
+        const halfWidth = cosine * body.width / 2 + sine * body.height / 2 + 8;
+        const halfHeight = sine * body.width / 2 + cosine * body.height / 2 + 8;
+        body.position.x = clampCenter(x, halfWidth, bounds.width);
+        body.position.y = clampCenter(y, halfHeight, bounds.height);
+        Renderer.render(bodies);
+      }
+
+      function endDrag(body, velocityX, velocityY, arm, cancelled) {
+        body.dragged = false;
+        if (cancelled) {
+          body.velocity.x = 0;
+          body.velocity.y = 0;
+          body.angularVelocity = 0;
+          return;
+        }
+
+        const maxSpeed = 1500;
+        const speed = Math.hypot(velocityX, velocityY);
+        const speedScale = speed > maxSpeed ? maxSpeed / speed : 1;
+        body.velocity.x = velocityX * speedScale;
+        body.velocity.y = velocityY * speedScale;
+        const angularImpulse = arm.x * body.mass * body.velocity.y
+          - arm.y * body.mass * body.velocity.x;
+        body.angularVelocity = Math.max(
+          -9,
+          Math.min(9, angularImpulse * body.inverseInertia),
+        );
+      }
+
+      function resetArena() {
+        setGravityMagnitude(physics.gravityMagnitude);
+        setGravityAngle(physics.gravityAngle);
+        createBodies();
+        Renderer.render(bodies);
+        previousTime = 0;
+        accumulator = 0;
+      }
+
+      function initialize() {
+        createBodies();
+        resize();
+        Renderer.render(bodies);
+        previousTime = 0;
+        accumulator = 0;
+        if (animationFrame) window.cancelAnimationFrame(animationFrame);
+        if (!document.hidden) animationFrame = window.requestAnimationFrame(frame);
+        if ("ResizeObserver" in window) {
+          resizeObserver = new ResizeObserver(resize);
+          resizeObserver.observe(arena);
+        }
+        window.addEventListener("resize", resize);
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) {
+            if (animationFrame) window.cancelAnimationFrame(animationFrame);
+            animationFrame = 0;
+            previousTime = 0;
+            accumulator = 0;
+          } else if (!animationFrame) {
+            previousTime = 0;
+            accumulator = 0;
+            animationFrame = window.requestAnimationFrame(frame);
+          }
+        });
+      }
+
+      return Object.freeze({
+        initialize,
+        getGravityState,
+        setGravityAngle,
+        setGravityMagnitude,
+        getBody,
+        getBodyById,
+        setFilter,
+        focusBody,
+        releaseFocus,
+        toArenaPoint,
+        beginDrag,
+        dragTo,
+        endDrag,
+        resetArena,
+      });
+    })();
+
+    /* INTERACTION & TETHER */
+    const Interaction = (() => {
+      const layer = document.querySelector(".body-layer");
+      const compass = document.querySelector("#gravity-compass");
+      const angleDisplay = document.querySelector("#gravity-angle");
+      const forceField = document.querySelector(".force-field");
+      const zeroGravityButton = document.querySelector("#zero-g");
+      const gravityDropButton = document.querySelector("#gravity-drop");
+      const resetButton = document.querySelector("#reset-arena");
+      const filterButtons = Array.from(document.querySelectorAll("[data-filter]"));
+      const defaultGravity = CONFIG.physics.gravityMagnitude;
+      let activePointer = null;
+      let selection = null;
+      let suppressNextClick = false;
+      let activeFilter = "all";
+
+      function syncGravityDisplay() {
+        const state = PhysicsEngine.getGravityState();
+        const displayedAngle = Math.round(state.angle) % 360;
+        const forceScale = Math.min(1.35, state.magnitude / defaultGravity);
+        document.documentElement.style.setProperty("--gravity-angle", `${state.angle}deg`);
+        document.documentElement.style.setProperty("--force-scale", String(forceScale));
+        angleDisplay.textContent = `${displayedAngle}°`;
+        compass.classList.toggle("is-zero-g", state.magnitude === 0);
+        compass.setAttribute(
+          "aria-label",
+          `Gravity direction ${displayedAngle} degrees, force ${Math.round(state.magnitude)}`,
+        );
+        forceField.style.opacity = state.magnitude === 0 ? "0.025" : String(0.13 + forceScale * 0.17);
+        zeroGravityButton.classList.toggle("is-active", state.magnitude === 0);
+        zeroGravityButton.setAttribute("aria-pressed", String(state.magnitude === 0));
+        gravityDropButton.classList.toggle("is-active", state.magnitude > 0);
+        gravityDropButton.setAttribute("aria-pressed", String(state.magnitude > 0));
+      }
+
+      function updateGravityFromWheel(event) {
+        if (event.ctrlKey) return;
+        event.preventDefault();
+        const multiplier = event.deltaMode === WheelEvent.DOM_DELTA_LINE
+          ? 16
+          : event.deltaMode === WheelEvent.DOM_DELTA_PAGE
+            ? window.innerHeight
+            : 1;
+        const rotation = (event.deltaY + event.deltaX * 0.65) * multiplier * 0.12;
+        if (rotation === 0) return;
+        const state = PhysicsEngine.getGravityState();
+        PhysicsEngine.setGravityAngle(state.angle + rotation);
+        syncGravityDisplay();
+      }
+
+      function recordPointerSample(pointer, event) {
+        pointer.samples.push({ x: event.clientX, y: event.clientY, time: event.timeStamp });
+        const cutoff = event.timeStamp - 120;
+        while (pointer.samples.length > 2 && pointer.samples[0].time < cutoff) {
+          pointer.samples.shift();
+        }
+      }
+
+      function clearSelection() {
+        if (selection && selection.mode === "project") {
+          PhysicsEngine.releaseFocus(PhysicsEngine.getBodyById(selection.id));
+        }
+        selection = null;
+        Renderer.setInteraction(null);
+      }
+
+      function selectProject(projectId) {
+        if (selection && selection.mode === "project" && selection.id === projectId) {
+          UI.close();
+          return;
+        }
+        clearSelection();
+        if (activeFilter === "skills") applyFilter("all");
+        const project = DATA.projects.find((item) => item.id === projectId);
+        const body = PhysicsEngine.getBodyById(projectId);
+        if (!project || !body) return;
+        PhysicsEngine.focusBody(body);
+        selection = { mode: "project", id: projectId };
+        Renderer.setInteraction({
+          mode: "project",
+          sourceId: projectId,
+          targetIds: project.skills,
+        });
+        UI.openProject(projectId);
+      }
+
+      function selectSkill(skillId) {
+        if (selection && selection.mode === "skill" && selection.id === skillId) {
+          UI.close();
+          return;
+        }
+        clearSelection();
+        if (activeFilter === "projects") applyFilter("all");
+        const skill = DATA.skills.find((item) => item.id === skillId);
+        if (!skill) return;
+        selection = { mode: "skill", id: skillId };
+        Renderer.setInteraction({
+          mode: "skill",
+          sourceId: skillId,
+          targetIds: skill.projects,
+        });
+        UI.openSkill(skillId);
+      }
+
+      function onBodyClick(event) {
+        if (suppressNextClick) {
+          suppressNextClick = false;
+          return;
+        }
+        const element = event.target.closest(".physics-body");
+        if (!element) return;
+        if (element.dataset.bodyType === "project") {
+          selectProject(element.dataset.bodyId);
+        } else {
+          selectSkill(element.dataset.bodyId);
+        }
+      }
+
+      function onBodyKeyDown(event) {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        const element = event.target.closest(".physics-body");
+        if (!element) return;
+        event.preventDefault();
+        element.click();
+      }
+
+      function onArenaClick(event) {
+        if (event.target.closest(".physics-body")) return;
+        clearSelection();
+      }
+
+      function onKeyDown(event) {
+        if (event.key !== "Escape") return;
+        if (UI.isOpen()) {
+          UI.close();
+        } else {
+          clearSelection();
+        }
+      }
+
+      function onPointerDown(event) {
+        if (event.button !== 0 || activePointer) return;
+        const element = event.target.closest(".physics-body");
+        if (!element) return;
+        const body = PhysicsEngine.getBody(element);
+        if (!body) return;
+
+        if (selection) clearSelection();
+        const point = PhysicsEngine.toArenaPoint(event.clientX, event.clientY);
+        activePointer = {
+          body,
+          element,
+          pointerId: event.pointerId,
+          start: { x: event.clientX, y: event.clientY },
+          moved: false,
+          offset: { x: body.position.x - point.x, y: body.position.y - point.y },
+          arm: { x: point.x - body.position.x, y: point.y - body.position.y },
+          samples: [],
+        };
+        recordPointerSample(activePointer, event);
+        PhysicsEngine.beginDrag(body);
+        element.setPointerCapture(event.pointerId);
+      }
+
+      function onPointerMove(event) {
+        if (!activePointer || event.pointerId !== activePointer.pointerId) return;
+        const deltaX = event.clientX - activePointer.start.x;
+        const deltaY = event.clientY - activePointer.start.y;
+        if (deltaX * deltaX + deltaY * deltaY > 36) activePointer.moved = true;
+        recordPointerSample(activePointer, event);
+        const point = PhysicsEngine.toArenaPoint(event.clientX, event.clientY);
+        PhysicsEngine.dragTo(
+          activePointer.body,
+          point.x + activePointer.offset.x,
+          point.y + activePointer.offset.y,
+        );
+      }
+
+      function releasePointer(event, cancelled) {
+        if (!activePointer || (event && event.pointerId !== activePointer.pointerId)) return;
+        const pointer = activePointer;
+        activePointer = null;
+        if (event) recordPointerSample(pointer, event);
+        if (pointer.moved && !cancelled) {
+          suppressNextClick = true;
+          window.setTimeout(() => {
+            suppressNextClick = false;
+          }, 0);
+        }
+
+        let velocity = { x: 0, y: 0 };
+        if (!cancelled && pointer.samples.length > 1) {
+          const first = pointer.samples[0];
+          const last = pointer.samples[pointer.samples.length - 1];
+          const elapsed = (last.time - first.time) / 1000;
+          if (elapsed > 0.001) {
+            velocity = {
+              x: (last.x - first.x) / elapsed,
+              y: (last.y - first.y) / elapsed,
+            };
+          }
+        }
+        PhysicsEngine.endDrag(
+          pointer.body,
+          velocity.x,
+          velocity.y,
+          pointer.arm,
+          cancelled,
+        );
+      }
+
+      function cancelActivePointer() {
+        if (!activePointer) return;
+        const pointer = activePointer;
+        activePointer = null;
+        PhysicsEngine.endDrag(pointer.body, 0, 0, pointer.arm, true);
+        if (pointer.element.hasPointerCapture(pointer.pointerId)) {
+          pointer.element.releasePointerCapture(pointer.pointerId);
+        }
+      }
+
+      function resetArena() {
+        cancelActivePointer();
+        clearSelection();
+        PhysicsEngine.resetArena();
+        syncGravityDisplay();
+      }
+
+      function applyFilter(filter) {
+        activeFilter = filter;
+        PhysicsEngine.setFilter(filter);
+        Renderer.setFilter(filter);
+        for (const filterButton of filterButtons) {
+          const isSelected = filterButton.dataset.filter === filter;
+          filterButton.classList.toggle("is-selected", isSelected);
+          filterButton.setAttribute("aria-pressed", String(isSelected));
+        }
+      }
+
+      function setFilter(filter, button) {
+        if (filter === activeFilter) return;
+        cancelActivePointer();
+        if (UI.isOpen()) {
+          UI.close();
+        } else {
+          clearSelection();
+        }
+        applyFilter(filter);
+        const focusedBody = document.activeElement
+          && document.activeElement.closest(".physics-body");
+        if (focusedBody && focusedBody.classList.contains("is-filtered")) button.focus();
+      }
+
+      function initialize() {
+        window.addEventListener("wheel", updateGravityFromWheel, { passive: false });
+        layer.addEventListener("pointerdown", onPointerDown);
+        layer.addEventListener("pointermove", onPointerMove);
+        layer.addEventListener("pointerup", (event) => releasePointer(event, false));
+        layer.addEventListener("pointercancel", (event) => releasePointer(event, true));
+        layer.addEventListener("lostpointercapture", (event) => releasePointer(event, true));
+        layer.addEventListener("click", onBodyClick);
+        layer.addEventListener("keydown", onBodyKeyDown);
+        document.querySelector(".arena").addEventListener("click", onArenaClick);
+        window.addEventListener("keydown", onKeyDown);
+        zeroGravityButton.addEventListener("click", () => {
+          PhysicsEngine.setGravityMagnitude(0);
+          syncGravityDisplay();
+        });
+        gravityDropButton.addEventListener("click", () => {
+          PhysicsEngine.setGravityMagnitude(defaultGravity);
+          syncGravityDisplay();
+        });
+        resetButton.addEventListener("click", resetArena);
+        for (const button of filterButtons) {
+          button.addEventListener("click", () => setFilter(button.dataset.filter, button));
+        }
+        syncGravityDisplay();
+      }
+
+      return Object.freeze({
+        initialize,
+        selectProject,
+        selectSkill,
+        clearSelection,
+      });
+    })();
+
+    /* UI DRAWERS / MODALS */
+    const UI = (() => {
+      const backdrop = document.querySelector("#panel-backdrop");
+      const projectDrawer = document.querySelector("#project-drawer");
+      const skillDrawer = document.querySelector("#skill-drawer");
+      const profileModal = document.querySelector("#profile-modal");
+      const projectTitle = document.querySelector("#project-drawer-title");
+      const projectKicker = document.querySelector("#project-drawer-kicker");
+      const projectContent = document.querySelector("#project-drawer-content");
+      const skillTitle = document.querySelector("#skill-drawer-title");
+      const skillKicker = document.querySelector("#skill-drawer-kicker");
+      const skillContent = document.querySelector("#skill-drawer-content");
+      const profileTitle = document.querySelector("#profile-modal-title");
+      const profileContent = document.querySelector("#profile-modal-content");
+      const profileButton = document.querySelector("#profile-contact");
+      let activePanel = null;
+      let returnFocus = null;
+      let copyStatus = null;
+
+      function createSection(title) {
+        const section = document.createElement("section");
+        section.className = "panel-section";
+        const heading = document.createElement("h3");
+        heading.className = "panel-section-title";
+        heading.textContent = title;
+        section.append(heading);
+        return section;
+      }
+
+      function createCopy(text, className) {
+        const paragraph = document.createElement("p");
+        paragraph.className = className || "panel-copy";
+        paragraph.textContent = text;
+        return paragraph;
+      }
+
+      function renderProject(project) {
+        projectKicker.textContent = `PROJECT BLUEPRINT // ${project.id}`;
+        projectTitle.textContent = project.title;
+        projectContent.replaceChildren();
+
+        const lede = createCopy(project.description, "panel-lede");
+        projectContent.append(lede);
+
+        const problemSection = createSection("Problem / objective");
+        problemSection.append(createCopy(project.problem));
+        projectContent.append(problemSection);
+
+        const architectureSection = createSection("System architecture");
+        const architectureList = document.createElement("ol");
+        architectureList.className = "architecture-list";
+        project.architecture.forEach((step, index) => {
+          const item = document.createElement("li");
+          item.className = "architecture-step";
+          const number = document.createElement("span");
+          number.className = "architecture-index";
+          number.textContent = String(index + 1).padStart(2, "0");
+          const text = document.createElement("span");
+          text.textContent = step;
+          item.append(number, text);
+          architectureList.append(item);
+        });
+        architectureSection.append(architectureList);
+        projectContent.append(architectureSection);
+
+        const metricsSection = createSection("Performance / outcomes");
+        const metrics = document.createElement("div");
+        metrics.className = "metric-list";
+        project.metrics.forEach((metric) => {
+          const chip = document.createElement("span");
+          chip.className = "metric-chip";
+          chip.textContent = metric;
+          metrics.append(chip);
+        });
+        metricsSection.append(metrics);
+        projectContent.append(metricsSection);
+
+        const skillsSection = createSection("Technical skills");
+        const chips = document.createElement("div");
+        chips.className = "skill-chip-list";
+        project.skills.forEach((skillId) => {
+          const skill = DATA.skills.find((item) => item.id === skillId);
+          if (!skill) return;
+          const chip = document.createElement("button");
+          chip.className = "skill-chip";
+          chip.type = "button";
+          chip.dataset.skillId = skill.id;
+          chip.textContent = skill.name;
+          chips.append(chip);
+        });
+        skillsSection.append(chips);
+        projectContent.append(skillsSection);
+      }
+
+      function renderSkill(skill) {
+        const index = DATA.skills.findIndex((item) => item.id === skill.id) + 1;
+        skillKicker.textContent = `SKILL USAGE // SKL_${String(index).padStart(2, "0")}`;
+        skillTitle.textContent = skill.name;
+        skillContent.replaceChildren();
+        skillContent.append(createCopy(
+          `${skill.projects.length} project${skill.projects.length === 1 ? "" : "s"} use this skill. Select a project to inspect its blueprint.`,
+          "panel-lede",
+        ));
+
+        const count = document.createElement("p");
+        count.className = "usage-count";
+        count.textContent = `Applied in ${String(skill.projects.length).padStart(2, "0")} system${skill.projects.length === 1 ? "" : "s"}`;
+        skillContent.append(count);
+
+        const list = document.createElement("div");
+        list.className = "usage-list";
+        skill.projects.forEach((projectId) => {
+          const project = DATA.projects.find((item) => item.id === projectId);
+          if (!project) return;
+          const entry = document.createElement("button");
+          entry.className = "usage-project";
+          entry.type = "button";
+          entry.dataset.projectId = project.id;
+          const id = document.createElement("span");
+          id.className = "usage-project-id";
+          id.textContent = project.id;
+          const title = document.createElement("span");
+          title.className = "usage-project-title";
+          title.textContent = project.title;
+          const copy = document.createElement("span");
+          copy.className = "usage-project-copy";
+          copy.textContent = project.skillUsage[skill.id];
+          entry.append(id, title, copy);
+          list.append(entry);
+        });
+        skillContent.append(list);
+      }
+
+      function appendProfileLink(container, label, url, className) {
+        if (!url) return;
+        const parsed = new URL(url, window.location.href);
+        if (!["http:", "https:", "file:"].includes(parsed.protocol)) return;
+        const link = document.createElement("a");
+        link.className = className || "profile-link";
+        link.href = parsed.href;
+        link.textContent = label;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        container.append(link);
+      }
+
+      async function copyEmail() {
+        try {
+          if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
+            throw new Error("Clipboard access is unavailable in this browser context.");
+          }
+          await navigator.clipboard.writeText(CONFIG.profile.email);
+          copyStatus.textContent = "EMAIL COPIED TO CLIPBOARD";
+        } catch {
+          copyStatus.textContent = "COPY UNAVAILABLE — SELECT THE EMAIL ADDRESS TO COPY IT.";
+        }
+      }
+
+      function renderProfile() {
+        const profile = CONFIG.profile;
+        profileTitle.textContent = profile.name;
+        profileContent.replaceChildren();
+
+        const focusSection = createSection("Current focus");
+        const focusLines = document.createElement("div");
+        focusLines.className = "profile-focus";
+        focusLines.append(
+          createCopy("AI & Data Science · 2026–2027", "profile-focus-line"),
+          createCopy("GATE 2027 · Computer Science / IT", "profile-focus-line"),
+        );
+        focusSection.append(focusLines);
+        profileContent.append(focusSection);
+
+        if (profile.email) {
+          const contactSection = createSection("Contact");
+          const card = document.createElement("div");
+          card.className = "contact-card";
+          const identity = document.createElement("div");
+          const label = document.createElement("span");
+          label.className = "contact-label";
+          label.textContent = "PUBLIC EMAIL";
+          const email = document.createElement("a");
+          email.className = "contact-email";
+          email.href = `mailto:${profile.email}`;
+          email.textContent = profile.email;
+          identity.append(label, email);
+
+          const copyButton = document.createElement("button");
+          copyButton.className = "copy-email";
+          copyButton.type = "button";
+          copyButton.textContent = "COPY EMAIL";
+          copyButton.addEventListener("click", copyEmail);
+          card.append(identity, copyButton);
+          contactSection.append(card);
+          copyStatus = createCopy("", "copy-status");
+          copyStatus.setAttribute("aria-live", "polite");
+          contactSection.append(copyStatus);
+          profileContent.append(contactSection);
+        }
+
+        const linksSection = createSection("Public links");
+        const links = document.createElement("div");
+        links.className = "profile-links";
+        appendProfileLink(links, "GITHUB PROFILE ↗", profile.githubUrl);
+        appendProfileLink(links, "LINKEDIN PROFILE ↗", profile.linkedinUrl);
+        appendProfileLink(links, "OPEN RESUME ↗", profile.resumeUrl, "profile-link resume-link");
+        if (links.childElementCount > 0) {
+          linksSection.append(links);
+          profileContent.append(linksSection);
+        }
+      }
+
+      function openPanel(panel) {
+        const previousPanel = activePanel;
+        if (!previousPanel) returnFocus = document.activeElement;
+        if (previousPanel && previousPanel !== panel) {
+          previousPanel.classList.remove("is-open");
+          previousPanel.setAttribute("aria-hidden", "true");
+          window.setTimeout(() => {
+            if (activePanel !== previousPanel) previousPanel.hidden = true;
+          }, 280);
+        }
+
+        backdrop.hidden = false;
+        backdrop.setAttribute("aria-hidden", "false");
+        panel.hidden = false;
+        panel.setAttribute("aria-hidden", "false");
+        activePanel = panel;
+        window.requestAnimationFrame(() => {
+          if (activePanel !== panel) return;
+          backdrop.classList.add("is-open");
+          panel.classList.add("is-open");
+          panel.querySelector(".panel-close").focus();
+        });
+      }
+
+      function close() {
+        if (!activePanel) return;
+        const closingPanel = activePanel;
+        activePanel = null;
+        closingPanel.classList.remove("is-open");
+        closingPanel.setAttribute("aria-hidden", "true");
+        backdrop.classList.remove("is-open");
+        backdrop.setAttribute("aria-hidden", "true");
+        Interaction.clearSelection();
+        window.setTimeout(() => {
+          if (activePanel) return;
+          closingPanel.hidden = true;
+          backdrop.hidden = true;
+        }, 280);
+
+        if (returnFocus && returnFocus.isConnected) returnFocus.focus();
+        returnFocus = null;
+      }
+
+      function trapFocus(event) {
+        if (!activePanel || event.key !== "Tab") return;
+        const focusable = Array.from(activePanel.querySelectorAll("button:not([disabled]), a[href]"));
+        if (focusable.length === 0) {
+          event.preventDefault();
+          return;
+        }
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+
+      function initialize() {
+        renderProfile();
+        profileButton.addEventListener("click", () => {
+          Interaction.clearSelection();
+          openPanel(profileModal);
+        });
+        projectDrawer.querySelector(".panel-close").addEventListener("click", close);
+        skillDrawer.querySelector(".panel-close").addEventListener("click", close);
+        profileModal.querySelector(".panel-close").addEventListener("click", close);
+        backdrop.addEventListener("click", close);
+        projectContent.addEventListener("click", (event) => {
+          const chip = event.target.closest("[data-skill-id]");
+          if (chip) Interaction.selectSkill(chip.dataset.skillId);
+        });
+        skillContent.addEventListener("click", (event) => {
+          const entry = event.target.closest("[data-project-id]");
+          if (entry) Interaction.selectProject(entry.dataset.projectId);
+        });
+        document.addEventListener("keydown", trapFocus);
+      }
+
+      function openProject(projectId) {
+        const project = DATA.projects.find((item) => item.id === projectId);
+        if (!project) return;
+        renderProject(project);
+        openPanel(projectDrawer);
+      }
+
+      function openSkill(skillId) {
+        const skill = DATA.skills.find((item) => item.id === skillId);
+        if (!skill) return;
+        renderSkill(skill);
+        openPanel(skillDrawer);
+      }
+
+      return Object.freeze({
+        initialize,
+        openProject,
+        openSkill,
+        close,
+        isOpen: () => activePanel !== null,
+      });
+    })();
+
+    UI.initialize();
+    Interaction.initialize();
+    PhysicsEngine.initialize();
+  </script>
+</body>
+</html>
