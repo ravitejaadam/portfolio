@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Box, RotateCcw } from 'lucide-react';
 import { PROJECTS } from '../data/projects';
+import { playMechanicalClick } from '../utils/clickAudio';
 
 const RIG_NODES = [
   {
@@ -443,7 +444,10 @@ export default function SubsystemRig3D({ onSelectProject, zoomedProjectId }) {
       const hit = getHitNode(e.clientX, e.clientY);
       if (hit) {
         const project = PROJECTS.find((p) => p.id === hit.id);
-        if (project) onSelectProject(project);
+        if (project) {
+          playMechanicalClick();
+          onSelectProject(project);
+        }
       }
     }
   };

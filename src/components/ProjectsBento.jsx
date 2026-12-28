@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { animate, motion, useMotionValue } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, Grip, Layers, Magnet, ShieldCheck, Sparkles, X } from 'lucide-react';
 import { PROJECTS } from '../data/projects';
+import { playMechanicalClick } from '../utils/clickAudio';
 
 const SCATTER_OFFSETS = [
   { x: -10, y: -8, rotate: -1.4 },
@@ -84,11 +85,13 @@ function ProjectCard({
       onMouseMove={handleCardMouseMove}
       onClick={() => {
         if (isDraggingRef.current) return;
+        playMechanicalClick();
         onSelectProject(project);
       }}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
+          playMechanicalClick();
           onSelectProject(project);
         }
       }}
@@ -221,7 +224,10 @@ export default function ProjectsBento({
           {/* Physics: Scatter / Dock Toggle */}
           <button
             type="button"
-            onClick={() => setIsScattered((prev) => !prev)}
+            onClick={() => {
+              playMechanicalClick();
+              setIsScattered((prev) => !prev);
+            }}
             aria-pressed={isScattered}
             className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 font-mono text-xs font-medium transition-all ${
               isScattered
@@ -250,7 +256,10 @@ export default function ProjectsBento({
               {isSkillLocked && (
                 <button
                   type="button"
-                  onClick={onClearSkill}
+                  onClick={() => {
+                    playMechanicalClick();
+                    onClearSkill();
+                  }}
                   className="ml-1 inline-flex items-center gap-1 rounded bg-[#0A0D12]/60 px-1.5 py-0.5 text-[11px] text-[#F3F4F6] transition-colors hover:text-[#22D3EE]"
                   aria-label="Reset skill filter"
                 >

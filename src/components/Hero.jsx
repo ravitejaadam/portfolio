@@ -2,6 +2,7 @@ import { ArrowDownRight, ArrowUpRight, Check, Copy, FileDown, Activity } from 'l
 import { PROFILE } from '../data/profile';
 import { PROJECTS } from '../data/projects';
 import { scrollToHash } from '../utils/smoothScroll';
+import { playMechanicalClick } from '../utils/clickAudio';
 import MagneticButton from './MagneticButton';
 import SubsystemRig3D from './SubsystemRig3D';
 
@@ -68,7 +69,10 @@ export default function Hero({
             <MagneticButton
               as="a"
               href="#projects"
-              onClick={(e) => scrollToHash(e, '#projects')}
+              onClick={(e) => {
+                playMechanicalClick();
+                scrollToHash(e, '#projects');
+              }}
               className="inline-flex items-center gap-2 rounded-md bg-[#22D3EE] px-4 py-2.5 text-sm font-semibold text-[#0A0D12] transition-colors hover:bg-[#38BDF8] focus:outline-none focus:ring-2 focus:ring-[#22D3EE]/50"
             >
               Explore Projects
@@ -78,7 +82,10 @@ export default function Hero({
             <MagneticButton
               as="button"
               type="button"
-              onClick={onCopyEmail}
+              onClick={() => {
+                playMechanicalClick();
+                onCopyEmail();
+              }}
               className="inline-flex items-center gap-2 rounded-md border border-[rgba(148,163,184,0.2)] bg-[#11161F] px-4 py-2.5 font-mono text-xs font-medium text-[#F3F4F6] transition-colors hover:border-[#22D3EE]/45 hover:text-[#22D3EE]"
             >
               {copied ? (
@@ -98,6 +105,7 @@ export default function Hero({
               as="a"
               href={PROFILE.links.resumePdf}
               download="Raviteja_Adam_Resume.pdf"
+              onClick={() => playMechanicalClick()}
               className="inline-flex items-center gap-2 rounded-md border border-[rgba(148,163,184,0.2)] bg-transparent px-4 py-2.5 font-mono text-xs font-medium text-[#94A3B8] transition-colors hover:border-[rgba(148,163,184,0.4)] hover:text-[#F3F4F6]"
             >
               <FileDown className="h-3.5 w-3.5" />
@@ -138,7 +146,10 @@ export default function Hero({
                     <button
                       key={project.id}
                       type="button"
-                      onClick={() => onSelectProject(project)}
+                      onClick={() => {
+                        playMechanicalClick();
+                        onSelectProject(project);
+                      }}
                       className="group flex w-full items-center justify-between gap-3 rounded-lg border border-[rgba(148,163,184,0.12)] bg-[#0A0D12]/70 px-3.5 py-3 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[#22D3EE]/40 hover:bg-[#0A0D12] active:scale-[0.99]"
                     >
                       <div className="min-w-0">

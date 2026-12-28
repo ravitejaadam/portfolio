@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Activity, Database, FlaskConical, Image as ImageIcon, ShieldBan, ShieldCheck, Terminal } from 'lucide-react';
+import { playMechanicalClick } from '../utils/clickAudio';
 
 function FutureVitalLab() {
   const [risk, setRisk] = useState(62);
@@ -139,7 +140,10 @@ function VectraSQLLab() {
           <button
             key={sample.id}
             type="button"
-            onClick={() => setSelectedId(sample.id)}
+            onClick={() => {
+              playMechanicalClick();
+              setSelectedId(sample.id);
+            }}
             className={`rounded-md border px-2.5 py-1.5 font-mono text-[11px] transition-colors ${
               selectedId === sample.id
                 ? 'border-[#22D3EE] bg-[#22D3EE]/15 text-[#22D3EE]'
@@ -245,7 +249,10 @@ function VayuLab() {
           <button
             key={item.id}
             type="button"
-            onClick={() => setSelectedId(item.id)}
+            onClick={() => {
+              playMechanicalClick();
+              setSelectedId(item.id);
+            }}
             className={`rounded-md border px-2.5 py-1.5 font-mono text-[11px] transition-colors ${
               selectedId === item.id
                 ? 'border-[#22D3EE] bg-[#22D3EE]/15 text-[#22D3EE]'
@@ -304,7 +311,10 @@ function TurmiScanLab() {
         <div className="inline-flex rounded-md border border-[rgba(148,163,184,0.2)] bg-[#0A0D12] p-0.5 font-mono text-[11px]">
           <button
             type="button"
-            onClick={() => setMode('raw')}
+            onClick={() => {
+              playMechanicalClick();
+              setMode('raw');
+            }}
             className={`rounded px-2.5 py-1 transition-colors ${
               mode === 'raw' ? 'bg-[#22D3EE]/20 text-[#22D3EE]' : 'text-[#94A3B8]'
             }`}
@@ -313,7 +323,10 @@ function TurmiScanLab() {
           </button>
           <button
             type="button"
-            onClick={() => setMode('augmented')}
+            onClick={() => {
+              playMechanicalClick();
+              setMode('augmented');
+            }}
             className={`rounded px-2.5 py-1 transition-colors ${
               mode === 'augmented' ? 'bg-[#22D3EE]/20 text-[#22D3EE]' : 'text-[#94A3B8]'
             }`}

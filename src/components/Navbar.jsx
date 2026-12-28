@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Box, FileDown, Menu, Terminal, X } from 'lucide-react';
+import { Box, FileDown, Menu, Terminal, Volume2, VolumeX, X } from 'lucide-react';
 import { PROFILE } from '../data/profile';
 import { scrollToHash } from '../utils/smoothScroll';
+import { playMechanicalClick } from '../utils/clickAudio';
 
 const NAV_LINKS = [
   { label: 'Projects', href: '#projects' },
@@ -10,7 +11,12 @@ const NAV_LINKS = [
   { label: 'Contact', href: '#contact' },
 ];
 
-export default function Navbar({ is3DEnabled, onToggle3D }) {
+export default function Navbar({
+  is3DEnabled,
+  onToggle3D,
+  isAudioEnabled,
+  onToggleAudio,
+}) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
@@ -46,7 +52,10 @@ export default function Navbar({ is3DEnabled, onToggle3D }) {
           ))}
           <button
             type="button"
-            onClick={onToggle3D}
+            onClick={() => {
+              playMechanicalClick();
+              onToggle3D();
+            }}
             aria-pressed={is3DEnabled}
             className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 font-mono text-[11px] font-medium transition-all ${
               is3DEnabled
@@ -57,6 +66,24 @@ export default function Navbar({ is3DEnabled, onToggle3D }) {
           >
             <Box className="h-3.5 w-3.5" />
             <span>3D: {is3DEnabled ? 'ON' : 'OFF'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={onToggleAudio}
+            aria-pressed={isAudioEnabled}
+            className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 font-mono text-[11px] font-medium transition-all ${
+              isAudioEnabled
+                ? 'border-[#22D3EE]/40 bg-[#22D3EE]/10 text-[#22D3EE] hover:border-[#22D3EE]/70'
+                : 'border-[rgba(148,163,184,0.22)] bg-[#11161F] text-[#94A3B8] hover:text-[#F3F4F6]'
+            }`}
+            title="Toggle mechanical click audio"
+          >
+            {isAudioEnabled ? (
+              <Volume2 className="h-3.5 w-3.5" />
+            ) : (
+              <VolumeX className="h-3.5 w-3.5" />
+            )}
+            <span>Audio: {isAudioEnabled ? 'ON' : 'OFF'}</span>
           </button>
           <a
             href={PROFILE.links.resumePdf}
@@ -100,6 +127,7 @@ export default function Navbar({ is3DEnabled, onToggle3D }) {
             <button
               type="button"
               onClick={() => {
+                playMechanicalClick();
                 onToggle3D();
                 setMobileOpen(false);
               }}
@@ -108,6 +136,22 @@ export default function Navbar({ is3DEnabled, onToggle3D }) {
             >
               <Box className="h-3.5 w-3.5 text-[#22D3EE]" />
               <span>3D Rig: {is3DEnabled ? 'ON' : 'OFF'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                onToggleAudio();
+                setMobileOpen(false);
+              }}
+              aria-pressed={isAudioEnabled}
+              className="mt-1 inline-flex items-center justify-center gap-2 rounded-md border border-[rgba(148,163,184,0.2)] bg-[#11161F] px-3 py-2 font-mono text-xs font-medium text-[#F3F4F6]"
+            >
+              {isAudioEnabled ? (
+                <Volume2 className="h-3.5 w-3.5 text-[#22D3EE]" />
+              ) : (
+                <VolumeX className="h-3.5 w-3.5 text-[#94A3B8]" />
+              )}
+              <span>Audio: {isAudioEnabled ? 'ON' : 'OFF'}</span>
             </button>
             <a
               href={PROFILE.links.resumePdf}

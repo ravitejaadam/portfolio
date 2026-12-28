@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import ProjectMiniLabs from './ProjectMiniLabs';
+import { playMechanicalClick } from '../utils/clickAudio';
 
 export default function ProjectDrawer({ project, onClose }) {
   const [renderedProject, setRenderedProject] = useState(project);
@@ -39,6 +40,7 @@ export default function ProjectDrawer({ project, onClose }) {
 
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
+        playMechanicalClick();
         onClose();
       }
     };
@@ -64,7 +66,10 @@ export default function ProjectDrawer({ project, onClose }) {
     >
       {/* Backdrop */}
       <div
-        onClick={onClose}
+        onClick={() => {
+          playMechanicalClick();
+          onClose();
+        }}
         className={`fixed inset-0 bg-[#0A0D12]/75 backdrop-blur-sm transition-opacity duration-300 ease-out ${
           isClosing ? 'opacity-0' : 'animate-backdrop-in'
         }`}
@@ -100,7 +105,10 @@ export default function ProjectDrawer({ project, onClose }) {
 
           <button
             type="button"
-            onClick={onClose}
+            onClick={() => {
+              playMechanicalClick();
+              onClose();
+            }}
             className="rounded-md border border-[rgba(148,163,184,0.18)] bg-[#11161F] p-2 text-[#94A3B8] transition-colors hover:border-[#22D3EE]/40 hover:text-[#F3F4F6]"
             aria-label="Close project drawer"
           >

@@ -1,5 +1,6 @@
 import { Cpu, RotateCcw } from 'lucide-react';
 import { SKILL_CATEGORIES } from '../data/skills';
+import { playMechanicalClick } from '../utils/clickAudio';
 
 const ACCENT_DOT = {
   cyan: 'bg-[#22D3EE]',
@@ -35,7 +36,10 @@ export default function TechStackFilter({
         {selectedSkill && (
           <button
             type="button"
-            onClick={onResetFilter}
+            onClick={() => {
+              playMechanicalClick();
+              onResetFilter();
+            }}
             className="inline-flex items-center gap-1.5 self-start rounded-md border border-[#22D3EE]/35 bg-[#22D3EE]/10 px-3 py-1.5 font-mono text-xs font-medium text-[#22D3EE] transition-colors hover:bg-[#22D3EE]/20 sm:self-auto"
           >
             <RotateCcw className="h-3.5 w-3.5" />
@@ -69,7 +73,10 @@ export default function TechStackFilter({
                     onMouseLeave={() => onHoverSkill(null)}
                     onFocus={() => onHoverSkill(skill)}
                     onBlur={() => onHoverSkill(null)}
-                    onClick={() => onToggleSkill(skill)}
+                    onClick={() => {
+                      playMechanicalClick();
+                      onToggleSkill(skill);
+                    }}
                     aria-pressed={isSelected}
                     className={`rounded-md border px-2.5 py-1.5 font-mono text-xs transition-all ${
                       isSelected

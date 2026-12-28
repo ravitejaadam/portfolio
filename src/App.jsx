@@ -9,12 +9,14 @@ import TechStackFilter from './components/TechStackFilter';
 import EducationAndCerts from './components/EducationAndCerts';
 import Footer from './components/Footer';
 import { PROFILE } from './data/profile';
+import { setClickAudioEnabled } from './utils/clickAudio';
 
 export default function App() {
   const [selectedProject, setSelectedProject] = useState(null);
   const [selectedSkill, setSelectedSkill] = useState(null);
   const [hoveredSkill, setHoveredSkill] = useState(null);
   const [is3DEnabled, setIs3DEnabled] = useState(true);
+  const [isAudioEnabled, setIsAudioEnabled] = useState(false);
   const [copied, setCopied] = useState(false);
   const copyTimeoutRef = useRef(null);
 
@@ -22,6 +24,10 @@ export default function App() {
   const gridParallaxY = useTransform(scrollY, [0, 2000], [0, -120]);
 
   const activeSkill = hoveredSkill || selectedSkill;
+
+  const handleToggleAudio = useCallback(() => {
+    setIsAudioEnabled((prev) => setClickAudioEnabled(!prev));
+  }, []);
 
   const handleToggleSkill = useCallback((skill) => {
     setSelectedSkill((prev) => (prev === skill ? null : skill));
@@ -78,6 +84,8 @@ export default function App() {
         <Navbar
           is3DEnabled={is3DEnabled}
           onToggle3D={() => setIs3DEnabled((prev) => !prev)}
+          isAudioEnabled={isAudioEnabled}
+          onToggleAudio={handleToggleAudio}
         />
 
         <main>
