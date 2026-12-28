@@ -34,10 +34,9 @@ function ProjectCard({
   const y = useMotionValue(0);
   const isDraggingRef = useRef(false);
 
-  const scatter =
-    isScattered && !reducedMotion
-      ? SCATTER_OFFSETS[idx % SCATTER_OFFSETS.length]
-      : { x: 0, y: 0, rotate: 0 };
+  const scatter = isScattered
+    ? SCATTER_OFFSETS[idx % SCATTER_OFFSETS.length]
+    : { x: 0, y: 0, rotate: 0 };
 
   useEffect(() => {
     const spring = { type: 'spring', stiffness: 320, damping: 26 };
@@ -80,7 +79,8 @@ function ProjectCard({
         stiffness: 300,
         damping: 26,
       }}
-      whileDrag={{ scale: 1.02, rotate: 0, zIndex: 30 }}
+      whileHover={{ zIndex: 40 }}
+      whileDrag={{ scale: 1.02, rotate: 0, zIndex: 50 }}
       onMouseMove={handleCardMouseMove}
       onClick={() => {
         if (isDraggingRef.current) return;

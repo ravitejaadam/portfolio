@@ -119,7 +119,6 @@ export default function SubsystemRig3D({ onSelectProject, zoomedProjectId }) {
     if (!canvas || !container) return undefined;
 
     const ctx = canvas.getContext('2d');
-    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     let rafId = null;
     let width = 0;
     let height = 0;
@@ -140,7 +139,6 @@ export default function SubsystemRig3D({ onSelectProject, zoomedProjectId }) {
 
     const draw = () => {
       const s = stateRef.current;
-      const reducedMotion = reducedMotionQuery.matches;
       s.t += 0.016;
 
       // Inertial rotation + gentle auto-orbit
@@ -149,8 +147,8 @@ export default function SubsystemRig3D({ onSelectProject, zoomedProjectId }) {
         s.ry += s.vy;
         s.vx *= 0.92;
         s.vy *= 0.92;
-        if (!hoveredIdRef.current && !zoomedIdRef.current && !reducedMotion) {
-          s.ry += 0.0032;
+        if (!hoveredIdRef.current && !zoomedIdRef.current) {
+          s.ry += 0.0038;
         }
       }
 
@@ -173,7 +171,7 @@ export default function SubsystemRig3D({ onSelectProject, zoomedProjectId }) {
         targetZoom = baseZoom * 1.38;
       }
 
-      const lerp = reducedMotion ? 0.35 : 0.1;
+      const lerp = 0.1;
       s.camX += (targetCamX - s.camX) * lerp;
       s.camY += (targetCamY - s.camY) * lerp;
       s.zoom += (targetZoom - s.zoom) * lerp;
@@ -190,7 +188,7 @@ export default function SubsystemRig3D({ onSelectProject, zoomedProjectId }) {
         const isTarget =
           hoveredIdRef.current === RIG_NODES[i].id || zoomedIdRef.current === RIG_NODES[i].id;
         const goal = isTarget ? 1 : 0;
-        s.explode[i] += (goal - s.explode[i]) * (reducedMotion ? 0.5 : 0.14);
+        s.explode[i] += (goal - s.explode[i]) * 0.14;
       }
 
       // Clear canvas
@@ -252,17 +250,17 @@ export default function SubsystemRig3D({ onSelectProject, zoomedProjectId }) {
         ctx.stroke();
 
         // Animated data packet
-        if (!reducedMotion && !isDimmed) {
-          const progress = (s.t * 0.38 + edgeIdx * 0.19) % 1;
+        if (!isDimmed) {
+          const progress = (s.t * 0.4 + edgeIdx * 0.19) % 1;
           const inv = 1 - progress;
           const px = inv * inv * a.sx + 2 * inv * progress * cx + progress * progress * b.sx;
           const py = inv * inv * a.sy + 2 * inv * progress * cy + progress * progress * b.sy;
 
           ctx.fillStyle = a.node.color;
           ctx.shadowColor = a.node.color;
-          ctx.shadowBlur = 8;
+          ctx.shadowBlur = 10;
           ctx.beginPath();
-          ctx.arc(px, py, 2.3, 0, Math.PI * 2);
+          ctx.arc(px, py, 2.7, 0, Math.PI * 2);
           ctx.fill();
         }
         ctx.restore();
@@ -286,7 +284,7 @@ export default function SubsystemRig3D({ onSelectProject, zoomedProjectId }) {
           node.satellites.forEach((sat, sIdx) => {
             const angle =
               (sIdx / node.satellites.length) * Math.PI * 2 +
-              (reducedMotion ? 0.4 : s.t * 0.45) +
+              s.t * 0.45 +
               idx * 0.6;
             const satX = sx + Math.cos(angle) * satRadius;
             const satY = sy + Math.sin(angle) * satRadius * 0.72;
