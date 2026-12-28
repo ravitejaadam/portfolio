@@ -253,7 +253,7 @@ export const PROJECTS = [
       'MobileNet backbone keeps parameter count and inference latency practical for edge deployment.',
     ],
     links: {
-      github: 'https://github.com/ravitejaadam/turmeric-quality-cnn',
+      github: 'https://github.com/ravitejaadam/TurmiScan-AI',
       demo: '',
     },
   },
