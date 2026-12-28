@@ -1,19 +1,18 @@
 export const PROFILE = {
   name: 'Raviteja Ambadas Adam',
-  monogram: 'RAA // AI Systems',
+  monogram: 'RAA // AI & Full-Stack',
   shortHandle: 'Raviteja.dev',
-  role: 'AI Systems & Backend Engineer',
+  role: 'AI & Full-Stack Engineer',
   location: 'Solapur, India',
-  availability: 'Open to AI / Backend Roles',
-  headline: 'Building low-latency AI systems, offline agents & explainable ML',
+  availability: 'Open to AI / Full-Stack Roles',
+  headline: 'AI & Full-Stack Engineer',
   subtext:
-    'B.Tech AI & Data Science undergraduate (2027) specializing in AI Agents, Local LLMs, Computer Vision, and full-stack backend systems engineered for deterministic reliability.',
+    'Specialized in AI, ML, DL, Computer Vision, and full-stack development—building low-latency systems with Python, FastAPI, React, Node.js, and PostgreSQL.',
   email: 'ravitejaadam27@gmail.com',
   phone: '9028120600',
   links: {
-    github: 'https://github.com/raviteja-adam', // Swap with your GitHub profile URL
-    linkedin: 'https://linkedin.com/in/raviteja-adam', // Swap with your LinkedIn profile URL
-    resumePdf: '/Raviteja_Adam_Resume.pdf', // Place your PDF in /public or swap with a hosted URL
+    github: 'https://github.com/ravitejaadam',
+    resumePdf: '/Raviteja_Adam_Resume.pdf',
   },
   languages: ['English', 'Hindi', 'Marathi'],
   education: [

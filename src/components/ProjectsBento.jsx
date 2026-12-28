@@ -1,13 +1,6 @@
 import { ArrowRight, ArrowUpRight, Layers, ShieldCheck, X } from 'lucide-react';
 import { PROJECTS } from '../data/projects';
 
-const GRID_SPAN_BY_ID = {
-  futurevital: 'lg:col-span-8',
-  vayu: 'lg:col-span-4',
-  vectrasql: 'lg:col-span-7',
-  'turmeric-cnn': 'lg:col-span-5',
-};
-
 function projectMatchesSkill(project, skill) {
   if (!skill) return true;
   const normalized = skill.toLowerCase();
@@ -63,13 +56,12 @@ export default function ProjectsBento({
         </div>
       </div>
 
-      {/* Asymmetric Bento Grid */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+      {/* Even 2-Column Project Grid */}
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         {PROJECTS.map((project) => {
           const isMatch = projectMatchesSkill(project, activeSkill);
           const isDimmed = Boolean(activeSkill) && !isMatch;
           const isHighlighted = Boolean(activeSkill) && isMatch;
-          const spanClass = GRID_SPAN_BY_ID[project.id] || 'lg:col-span-6';
 
           return (
             <article
@@ -84,7 +76,7 @@ export default function ProjectsBento({
               tabIndex={0}
               role="button"
               aria-label={`Inspect ${project.title} architecture details`}
-              className={`precision-card group relative flex cursor-pointer flex-col justify-between rounded-xl p-6 focus:outline-none focus:ring-2 focus:ring-[#22D3EE]/50 ${spanClass} ${
+              className={`precision-card group relative flex h-full cursor-pointer flex-col justify-between rounded-xl p-6 transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.99] focus:outline-none focus:ring-2 focus:ring-[#22D3EE]/50 ${
                 isDimmed ? 'opacity-35' : 'opacity-100'
               } ${
                 isHighlighted

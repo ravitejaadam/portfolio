@@ -12,6 +12,11 @@
     background-color: #0a0d12;
   }
 
+  section[id],
+  footer[id] {
+    scroll-margin-top: 76px;
+  }
+
   body {
     font-family: 'Space Grotesk', Inter, system-ui, sans-serif;
     background-color: #0a0d12;
@@ -66,17 +71,35 @@
   background: rgba(34, 211, 238, 0.45);
 }
 
-/* Respect user motion preferences */
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+@keyframes drawerSlideIn {
+  from {
+    transform: translate3d(100%, 0, 0);
   }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
 
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+@keyframes backdropFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-drawer-in {
+  animation: drawerSlideIn 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-backdrop-in {
+  animation: backdropFadeIn 260ms ease-out forwards;
+}
+
+/* Respect user motion preferences for ambient animations */
+@media (prefers-reduced-motion: reduce) {
+  .animate-ping {
+    animation: none !important;
   }
 }

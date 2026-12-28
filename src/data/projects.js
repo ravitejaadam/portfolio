@@ -61,7 +61,7 @@ export const PROJECTS = [
       'In-place SQL state updates in PostgreSQL keep alert history consistent without duplicate rows.',
     ],
     links: {
-      github: 'https://github.com/raviteja-adam/futurevital',
+      github: 'https://github.com/ravitejaadam/FuturVital',
       demo: 'https://futurevital-demo.example.com',
     },
   },
@@ -72,22 +72,22 @@ export const PROJECTS = [
     layout: 'medium',
     telemetry: {
       name: 'Vayu',
-      statusText: 'Ollama Local LLM · Offline Ready',
+      statusText: 'LLM APIs + Ollama · Tool Guardrails',
       tone: 'cyan',
-      metric: '100% Local',
+      metric: 'Hybrid LLM',
     },
-    stack: ['Python', 'Local LLMs', 'Ollama', 'Windows Automation'],
+    stack: ['Python', 'LLM APIs', 'Ollama', 'Windows Automation'],
     skillTags: ['Python', 'Local LLMs', 'Ollama', 'AI Agents', 'NLP', 'Git', 'GitHub', 'VS Code'],
-    architectureStrip: ['NL Command', 'Tool Allowlist', 'Guardrails', 'Local Ollama'],
+    architectureStrip: ['NL Command', 'Tool Allowlist', 'Guardrails', 'LLM APIs + Ollama'],
     summary:
-      'Interprets natural-language commands to execute multi-step Windows desktop workflows through controlled tool execution and 100% offline local LLM inference via Ollama.',
+      'Interprets natural-language commands to execute multi-step Windows desktop workflows through controlled tool execution, combining LLM APIs with local Ollama models.',
     problemStatement:
-      'Cloud-based desktop assistants introduce latency, privacy exposure, and unpredictable shell execution risks. Vayu runs entirely offline on local hardware while constraining agent actions to an explicit, auditable tool allowlist.',
+      'Desktop assistants often risk unpredictable shell execution or rigid single-provider lock-in. Vayu pairs cloud LLM APIs and local Ollama inference while constraining agent actions to an explicit, auditable tool allowlist.',
     pipeline: [
       {
         stage: '01 / Intent',
         title: 'Natural-Language Parsing',
-        detail: 'Translates user instructions into structured multi-step action plans via local Ollama models.',
+        detail: 'Translates user instructions into structured multi-step action plans via LLM APIs and local Ollama models.',
       },
       {
         stage: '02 / Policy',
@@ -106,12 +106,12 @@ export const PROJECTS = [
       },
     ],
     safeguards: [
-      'Zero cloud dependency — all LLM inference runs locally through Ollama.',
+      'Hybrid inference routing supports both cloud LLM APIs and local Ollama models.',
       'Strict tool allowlist blocks arbitrary shell injection or destructive file operations.',
       'Structured parameter validation before invoking Windows GUI or filesystem handlers.',
     ],
     links: {
-      github: 'https://github.com/raviteja-adam/vayu',
+      github: 'https://github.com/ravitejaadam/vayu',
       demo: '',
     },
   },
@@ -172,7 +172,7 @@ export const PROJECTS = [
       'Hybrid SQLite store enforces bounded capacity via LRU eviction and TTL expiration.',
     ],
     links: {
-      github: 'https://github.com/raviteja-adam/vectrasql',
+      github: 'https://github.com/ravitejaadam/vectrasql',
       demo: '',
     },
   },
@@ -225,7 +225,7 @@ export const PROJECTS = [
       'MobileNet backbone keeps parameter count and inference latency practical for edge deployment.',
     ],
     links: {
-      github: 'https://github.com/raviteja-adam/turmeric-quality-cnn',
+      github: 'https://github.com/ravitejaadam/turmeric-quality-cnn',
       demo: '',
     },
   },

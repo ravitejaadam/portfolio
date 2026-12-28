@@ -1,4 +1,4 @@
-import { Check, Copy, Github, Linkedin, Mail, Phone } from 'lucide-react';
+import { Check, Copy, Github, Mail, Phone } from 'lucide-react';
 import { PROFILE } from '../data/profile';
 
 export default function Footer({ onCopyEmail, copied }) {
@@ -63,18 +63,6 @@ export default function Footer({ onCopyEmail, copied }) {
               >
                 <Github className="h-3.5 w-3.5" />
                 GitHub
-              </a>
-
-              {/* LinkedIn */}
-              <a
-                href={PROFILE.links.linkedin}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-md border border-[rgba(148,163,184,0.2)] bg-[#0A0D12]/80 px-3.5 py-2.5 font-mono text-xs text-[#F3F4F6] transition-colors hover:border-[#22D3EE]/45 hover:text-[#22D3EE]"
-                aria-label="LinkedIn profile"
-              >
-                <Linkedin className="h-3.5 w-3.5" />
-                LinkedIn
               </a>
             </div>
           </div>

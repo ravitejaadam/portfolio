@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { FileDown, Menu, Terminal, X } from 'lucide-react';
 import { PROFILE } from '../data/profile';
+import { scrollToHash } from '../utils/smoothScroll';
 
 const NAV_LINKS = [
   { label: 'Projects', href: '#projects' },
@@ -18,6 +19,7 @@ export default function Navbar() {
         {/* Left: Monogram / name badge */}
         <a
           href="#top"
+          onClick={(e) => scrollToHash(e, '#top')}
           className="group flex items-center gap-2.5 text-sm font-semibold tracking-tight text-[#F3F4F6]"
         >
           <span className="flex h-8 w-8 items-center justify-center rounded-md border border-[#22D3EE]/30 bg-[#11161F] text-[#22D3EE] transition-colors group-hover:border-[#22D3EE]/60">
@@ -26,7 +28,7 @@ export default function Navbar() {
           <span className="font-mono text-xs sm:text-sm">
             <span className="text-[#F3F4F6]">RAA</span>
             <span className="mx-1.5 text-[#94A3B8]">//</span>
-            <span className="text-[#22D3EE]">AI Systems</span>
+            <span className="text-[#22D3EE]">AI &amp; Full-Stack</span>
           </span>
         </a>
 
@@ -36,6 +38,7 @@ export default function Navbar() {
             <a
               key={item.href}
               href={item.href}
+              onClick={(e) => scrollToHash(e, item.href)}
               className="text-sm font-medium text-[#94A3B8] transition-colors hover:text-[#F3F4F6]"
             >
               {item.label}
@@ -43,8 +46,7 @@ export default function Navbar() {
           ))}
           <a
             href={PROFILE.links.resumePdf}
-            target="_blank"
-            rel="noreferrer"
+            download="Raviteja_Adam_Resume.pdf"
             className="inline-flex items-center gap-1.5 rounded-md border border-[#22D3EE]/35 bg-[#22D3EE]/10 px-3 py-1.5 font-mono text-xs font-medium text-[#22D3EE] transition-all hover:border-[#22D3EE]/70 hover:bg-[#22D3EE]/15"
           >
             <FileDown className="h-3.5 w-3.5" />
@@ -72,7 +74,10 @@ export default function Navbar() {
               <a
                 key={item.href}
                 href={item.href}
-                onClick={() => setMobileOpen(false)}
+                onClick={(e) => {
+                  setMobileOpen(false);
+                  scrollToHash(e, item.href);
+                }}
                 className="rounded-md px-3 py-2.5 text-sm font-medium text-[#94A3B8] transition-colors hover:bg-[#11161F] hover:text-[#F3F4F6]"
               >
                 {item.label}
@@ -80,8 +85,7 @@ export default function Navbar() {
             ))}
             <a
               href={PROFILE.links.resumePdf}
-              target="_blank"
-              rel="noreferrer"
+              download="Raviteja_Adam_Resume.pdf"
               onClick={() => setMobileOpen(false)}
               className="mt-2 inline-flex items-center justify-center gap-2 rounded-md border border-[#22D3EE]/35 bg-[#22D3EE]/10 px-3 py-2.5 font-mono text-xs font-medium text-[#22D3EE]"
             >
