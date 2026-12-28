@@ -60,9 +60,12 @@ export const PROJECTS = [
       'Tiered clinical escalation at 40% (Watch) and 75% (Critical) risk scores.',
       'In-place SQL state updates in PostgreSQL keep alert history consistent without duplicate rows.',
     ],
+    demoVideo: '/futurevital-demo.mp4',
+    demoCaption:
+      'Live Ethernet test: ICU machine simulator streaming 1 Hz telemetry from a peer system to FutureVital, computing shock risk and displaying it on the dashboard.',
     links: {
       github: 'https://github.com/ravitejaadam/FuturVital',
-      demo: 'https://futurevital-demo.example.com',
+      demo: '',
     },
   },
   {
@@ -122,9 +125,9 @@ export const PROJECTS = [
     layout: 'medium',
     telemetry: {
       name: 'VectraSQL',
-      statusText: 'sqlglot AST · ChromaDB Cache Hit',
+      statusText: '16.34 ms Cache Hit · 34/34 Tests Passing',
       tone: 'amber',
-      metric: 'AST + Vector',
+      metric: '50.92x Speedup',
     },
     stack: ['Python', 'FastAPI', 'sqlglot', 'Sentence-Transformers', 'ChromaDB', 'SQLite', 'MySQL'],
     skillTags: [
@@ -141,9 +144,34 @@ export const PROJECTS = [
     ],
     architectureStrip: ['SQL', 'sqlglot AST', 'all-MiniLM-L6-v2', 'ChromaDB', 'LRU/TTL'],
     summary:
-      'Detects repeated and structurally similar read queries via vector similarity search, AST normalization with sqlglot, and hybrid SQLite caching with strict predicate guardrails.',
+      'Detects repeated and structurally similar read queries via vector similarity search and sqlglot AST normalization—cutting 100k-row analytical JOIN latency from 831.98 ms to 16.34 ms (50.92x speedup).',
     problemStatement:
       'Analytical and transactional backends repeatedly execute structurally equivalent SQL queries with minor syntactic differences. Exact-string caches miss these hits, while naive semantic caches risk returning stale or mismatched predicate results.',
+    benchmarks: {
+      kpis: [
+        { label: 'Avg Speedup (100k JOIN)', value: '50.92x', detail: '831.98 ms → 16.34 ms', tone: 'cyan' },
+        { label: 'Throughput', value: '61.21 QPS', detail: 'p99: 930.50 → 39.09 ms', tone: 'emerald' },
+        { label: 'Correctness Suite', value: '34 / 34', detail: 'Passing in 1.537s', tone: 'emerald' },
+      ],
+      tableTitle: 'Heavy Analytical Workload (100,000 Orders JOIN 10,000 Customers)',
+      rows: [
+        { path: 'Direct MySQL (aiomysql)', n: 50, avg: '831.98 ms', p50: '824.86 ms', p95: '900.08 ms', p99: '930.50 ms', qps: '1.20', highlight: false },
+        { path: 'VectraSQL Cache Miss', n: 20, avg: '672.67 ms', p50: '673.42 ms', p95: '807.71 ms', p99: '847.90 ms', qps: '1.49', highlight: false },
+        { path: 'VectraSQL Cache Hit', n: 50, avg: '16.34 ms', p50: '14.95 ms', p95: '25.99 ms', p99: '39.09 ms', qps: '61.21', highlight: true },
+      ],
+      l1Note:
+        'L1 normalized_sql hash lookup in SQLite before all-MiniLM-L6-v2 inference reduced 200-row cache-hit latency from 40.96 ms (24.41 QPS) to 13.86 ms (72.16 QPS).',
+      limitations: [
+        'Slower for simple queries & small datasets: On a tiny 200-row table in RAM, direct MySQL averages 0.64 ms while VectraSQL takes 13.86 ms due to ~13 ms HTTP/FastAPI + SQLite proxy overhead.',
+        'Best suited for heavy analytical workloads (multi-table JOINs, GROUP BY, aggregations over 100k+ rows) rather than trivial primary-key or small-table lookups.',
+      ],
+      verifications: [
+        'Exact & reformatted queries hit cache (similarity = 1.0) with byte-identical results to MySQL.',
+        'Reordered predicates (WHERE city = \'Delhi\' AND age > 25 vs age > 25 AND city = \'Delhi\') matched safely via vector search + AST guardrails.',
+        'Guardrails rejected boundary shifts (age > 31 vs 30, o.amount > 51 vs 50) and missing projections (email), routing to live MySQL.',
+        'INSERT, UPDATE, and DELETE automatically purged dependent entries across SQLite and ChromaDB.',
+      ],
+    },
     pipeline: [
       {
         stage: '01 / Parse',
@@ -178,8 +206,8 @@ export const PROJECTS = [
   },
   {
     id: 'turmeric-cnn',
-    title: 'Raw Turmeric Root Quality Detection',
-    subtitle: 'Deep Learning Image Classification Pipeline (CNN)',
+    title: 'TurmiScan AI',
+    subtitle: 'Raw Turmeric Root Classification using CNN',
     layout: 'standard',
     telemetry: null,
     stack: ['Python', 'TensorFlow', 'CNN', 'MobileNet'],
