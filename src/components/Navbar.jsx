@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FileDown, Menu, Terminal, X } from 'lucide-react';
+import { Box, FileDown, Menu, Terminal, X } from 'lucide-react';
 import { PROFILE } from '../data/profile';
 import { scrollToHash } from '../utils/smoothScroll';
 
@@ -10,7 +10,7 @@ const NAV_LINKS = [
   { label: 'Contact', href: '#contact' },
 ];
 
-export default function Navbar() {
+export default function Navbar({ is3DEnabled, onToggle3D }) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
@@ -33,7 +33,7 @@ export default function Navbar() {
         </a>
 
         {/* Desktop Nav */}
-        <nav className="hidden items-center gap-7 md:flex" aria-label="Primary navigation">
+        <nav className="hidden items-center gap-6 md:flex" aria-label="Primary navigation">
           {NAV_LINKS.map((item) => (
             <a
               key={item.href}
@@ -44,6 +44,20 @@ export default function Navbar() {
               {item.label}
             </a>
           ))}
+          <button
+            type="button"
+            onClick={onToggle3D}
+            aria-pressed={is3DEnabled}
+            className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 font-mono text-[11px] font-medium transition-all ${
+              is3DEnabled
+                ? 'border-[#34D399]/35 bg-[#34D399]/10 text-[#34D399] hover:border-[#34D399]/60'
+                : 'border-[rgba(148,163,184,0.22)] bg-[#11161F] text-[#94A3B8] hover:text-[#F3F4F6]'
+            }`}
+            title="Toggle interactive 3D Subsystem Rig"
+          >
+            <Box className="h-3.5 w-3.5" />
+            <span>3D: {is3DEnabled ? 'ON' : 'OFF'}</span>
+          </button>
           <a
             href={PROFILE.links.resumePdf}
             download="Raviteja_Adam_Resume.pdf"
@@ -83,6 +97,18 @@ export default function Navbar() {
                 {item.label}
               </a>
             ))}
+            <button
+              type="button"
+              onClick={() => {
+                onToggle3D();
+                setMobileOpen(false);
+              }}
+              aria-pressed={is3DEnabled}
+              className="mt-1 inline-flex items-center justify-center gap-2 rounded-md border border-[rgba(148,163,184,0.2)] bg-[#11161F] px-3 py-2 font-mono text-xs font-medium text-[#F3F4F6]"
+            >
+              <Box className="h-3.5 w-3.5 text-[#22D3EE]" />
+              <span>3D Rig: {is3DEnabled ? 'ON' : 'OFF'}</span>
+            </button>
             <a
               href={PROFILE.links.resumePdf}
               download="Raviteja_Adam_Resume.pdf"

@@ -11,6 +11,7 @@ import {
   ShieldAlert,
   X,
 } from 'lucide-react';
+import ProjectMiniLabs from './ProjectMiniLabs';
 
 export default function ProjectDrawer({ project, onClose }) {
   const [renderedProject, setRenderedProject] = useState(project);
@@ -316,6 +317,8 @@ export default function ProjectDrawer({ project, onClose }) {
           </section>
 
           {/* Full Tech Stack */}
+          <ProjectMiniLabs projectId={renderedProject.id} />
+
           <section>
             <h3 className="font-mono text-xs font-semibold uppercase tracking-widest text-[#94A3B8]">
               Tech Stack
