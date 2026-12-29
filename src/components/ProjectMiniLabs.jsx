@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Activity, Database, FlaskConical, Image as ImageIcon, ShieldBan, ShieldCheck, Terminal } from 'lucide-react';
 import { playMechanicalClick } from '../utils/clickAudio';
 
@@ -45,7 +46,7 @@ function FutureVitalLab() {
           value={risk}
           onChange={(e) => setRisk(Number(e.target.value))}
           aria-label="Shock risk probability"
-          className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-[#0A0D12] accent-[#22D3EE]"
+          className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-[#070709] accent-[#EF4444]"
         />
       </div>
 
@@ -155,27 +156,36 @@ function VectraSQLLab() {
         ))}
       </div>
 
-      <div className="space-y-2.5 font-mono text-[11px]">
-        <div className="rounded-md border border-[rgba(148,163,184,0.12)] bg-[#0A0D12]/80 p-3">
-          <span className="text-[10px] uppercase tracking-wider text-[#94A3B8]">Incoming SQL</span>
-          <p className="mt-1 break-all text-[#F3F4F6]">{active.sql}</p>
-        </div>
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={active.id}
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -4 }}
+          transition={{ duration: 0.18 }}
+          className="space-y-2.5 font-mono text-[11px]"
+        >
+          <div className="rounded-md border border-[rgba(148,163,184,0.12)] bg-[#0A0D12]/80 p-3">
+            <span className="text-[10px] uppercase tracking-wider text-[#94A3B8]">Incoming SQL</span>
+            <p className="mt-1 break-all text-[#F3F4F6]">{active.sql}</p>
+          </div>
 
-        <div className="rounded-md border border-[rgba(148,163,184,0.12)] bg-[#0A0D12]/80 p-3">
-          <span className="text-[10px] uppercase tracking-wider text-[#22D3EE]">
-            Normalized sqlglot AST
-          </span>
-          <p className="mt-1 break-all text-[#94A3B8]">{active.ast}</p>
-        </div>
+          <div className="rounded-md border border-[rgba(148,163,184,0.12)] bg-[#0A0D12]/80 p-3">
+            <span className="text-[10px] uppercase tracking-wider text-[#22D3EE]">
+              Normalized sqlglot AST
+            </span>
+            <p className="mt-1 break-all text-[#94A3B8]">{active.ast}</p>
+          </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[rgba(148,163,184,0.12)] bg-[#0A0D12]/80 px-3 py-2">
-          <span className="flex items-center gap-1.5 text-[#94A3B8]">
-            <Database className="h-3.5 w-3.5 text-[#22D3EE]" />
-            Cosine (MiniLM / ChromaDB): <strong className="text-[#F3F4F6]">{active.similarity}</strong>
-          </span>
-          <span className="text-[#34D399]">{active.latency}</span>
-        </div>
-      </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[rgba(148,163,184,0.12)] bg-[#0A0D12]/80 px-3 py-2">
+            <span className="flex items-center gap-1.5 text-[#94A3B8]">
+              <Database className="h-3.5 w-3.5 text-[#22D3EE]" />
+              Cosine (MiniLM / ChromaDB): <strong className="text-[#F3F4F6]">{active.similarity}</strong>
+            </span>
+            <span className="text-[#34D399]">{active.latency}</span>
+          </div>
+        </motion.div>
+      </AnimatePresence>
     </div>
   );
 }
@@ -264,22 +274,31 @@ function VayuLab() {
         ))}
       </div>
 
-      <div className="space-y-2 rounded-md border border-[rgba(148,163,184,0.12)] bg-[#0A0D12]/90 p-3 font-mono text-[11px]">
-        {steps.map((step, idx) => (
-          <div key={step.label} className="flex flex-col gap-0.5 sm:flex-row sm:gap-2">
-            <span className="shrink-0 text-[#22D3EE]">
-              [{idx + 1}] {step.label}:
-            </span>
-            <span
-              className={
-                cmd.blocked && idx >= 2 ? 'text-[#F87171]' : 'text-[#F3F4F6]/90'
-              }
-            >
-              {step.value}
-            </span>
-          </div>
-        ))}
-      </div>
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={cmd.id}
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -4 }}
+          transition={{ duration: 0.18 }}
+          className="space-y-2 rounded-md border border-[rgba(148,163,184,0.12)] bg-[#0A0D12]/90 p-3 font-mono text-[11px]"
+        >
+          {steps.map((step, idx) => (
+            <div key={step.label} className="flex flex-col gap-0.5 sm:flex-row sm:gap-2">
+              <span className="shrink-0 text-[#22D3EE]">
+                [{idx + 1}] {step.label}:
+              </span>
+              <span
+                className={
+                  cmd.blocked && idx >= 2 ? 'text-[#F87171]' : 'text-[#F3F4F6]/90'
+                }
+              >
+                {step.value}
+              </span>
+            </div>
+          ))}
+        </motion.div>
+      </AnimatePresence>
     </div>
   );
 }
@@ -365,7 +384,7 @@ function TurmiScanLab() {
 export default function ProjectMiniLabs({ projectId }) {
   return (
     <section>
-      <div className="mb-3 flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-widest text-[#22D3EE]">
+      <div className="mb-3 flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-widest text-[#EF4444]">
         <FlaskConical className="h-3.5 w-3.5" />
         <h3>Interactive Architecture Mini-Lab</h3>
       </div>

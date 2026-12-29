@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion';
 import { ArrowDownRight, ArrowUpRight, Check, Copy, FileDown, Activity } from 'lucide-react';
 import { PROFILE } from '../data/profile';
 import { PROJECTS } from '../data/projects';
@@ -40,12 +41,17 @@ export default function Hero({
     >
       <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
         {/* Left Column */}
-        <div className="lg:col-span-6">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          className="lg:col-span-6"
+        >
           {/* Status Pill */}
-          <div className="inline-flex items-center gap-2.5 rounded-full border border-[rgba(148,163,184,0.18)] bg-[#11161F]/90 px-3.5 py-1.5 font-mono text-xs text-[#94A3B8]">
+          <div className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-[#101014]/90 px-3.5 py-1.5 font-mono text-xs text-[#94A3B8]">
             <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#34D399] opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#34D399]" />
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#EF4444] opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#EF4444]" />
             </span>
             <span>
               {PROFILE.location} · <span className="text-[#F3F4F6]">{PROFILE.availability}</span>
@@ -53,7 +59,7 @@ export default function Hero({
           </div>
 
           {/* Name & Headline */}
-          <p className="mt-5 font-mono text-xs uppercase tracking-widest text-[#22D3EE]">
+          <p className="mt-5 font-mono text-xs uppercase tracking-widest text-[#EF4444]">
             {PROFILE.name}
           </p>
           <h1 className="mt-2.5 text-3xl font-bold leading-[1.12] tracking-tight text-[#F3F4F6] sm:text-5xl">
@@ -73,7 +79,7 @@ export default function Hero({
                 playMechanicalClick();
                 scrollToHash(e, '#projects');
               }}
-              className="inline-flex items-center gap-2 rounded-md bg-[#22D3EE] px-4 py-2.5 text-sm font-semibold text-[#0A0D12] transition-colors hover:bg-[#38BDF8] focus:outline-none focus:ring-2 focus:ring-[#22D3EE]/50"
+              className="inline-flex items-center gap-2 rounded-md bg-[#EF4444] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#DC2626] focus:outline-none focus:ring-2 focus:ring-[#EF4444]/50"
             >
               Explore Projects
               <ArrowDownRight className="h-4 w-4" />
@@ -86,7 +92,7 @@ export default function Hero({
                 playMechanicalClick();
                 onCopyEmail();
               }}
-              className="inline-flex items-center gap-2 rounded-md border border-[rgba(148,163,184,0.2)] bg-[#11161F] px-4 py-2.5 font-mono text-xs font-medium text-[#F3F4F6] transition-colors hover:border-[#22D3EE]/45 hover:text-[#22D3EE]"
+              className="inline-flex items-center gap-2 rounded-md border border-white/15 bg-[#101014] px-4 py-2.5 font-mono text-xs font-medium text-[#F3F4F6] transition-colors hover:border-[#EF4444]/50 hover:text-[#F87171]"
             >
               {copied ? (
                 <>
@@ -112,10 +118,15 @@ export default function Hero({
               Download Resume
             </MagneticButton>
           </div>
-        </div>
+        </motion.div>
 
         {/* Right Column: 3D Subsystem Rig or Compact Systems Overview Fallback */}
-        <div className="lg:col-span-6">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.97, y: 16 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ duration: 0.55, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+          className="lg:col-span-6"
+        >
           {is3DEnabled ? (
             <SubsystemRig3D
               onSelectProject={onSelectProject}
@@ -190,7 +201,7 @@ export default function Hero({
               </div>
             </div>
           )}
-        </div>
+        </motion.div>
       </div>
     </section>
   );

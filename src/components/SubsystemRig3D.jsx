@@ -195,36 +195,30 @@ export default function SubsystemRig3D({ onSelectProject, zoomedProjectId }) {
       // Clear canvas
       ctx.clearRect(0, 0, width, height);
 
-      // Subtle orbital reference rings
-      ctx.save();
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.09)';
-      ctx.lineWidth = 1;
-      ctx.setLineDash([4, 6]);
-      ctx.beginPath();
-      ctx.ellipse(
-        width / 2 - s.camX * 0.3,
-        height / 2 - s.camY * 0.3,
-        205 * s.zoom,
-        78 * s.zoom,
-        s.rx * 0.35,
-        0,
-        Math.PI * 2
-      );
-      ctx.stroke();
+      // Subtle 3D projected gyroscope rings
+      const draw3DRing = (radius, tiltX, tiltY, strokeStyle, dash) => {
+        ctx.save();
+        ctx.strokeStyle = strokeStyle;
+        ctx.lineWidth = 1;
+        ctx.setLineDash(dash);
+        ctx.beginPath();
+        const steps = 48;
+        for (let i = 0; i <= steps; i += 1) {
+          const theta = (i / steps) * Math.PI * 2;
+          const x = Math.cos(theta) * radius;
+          const y = Math.sin(theta) * radius * Math.sin(tiltX);
+          const z = Math.sin(theta) * radius * Math.cos(tiltX);
+          const rotPt = rotatePoint([x, y, z], s.rx + tiltY, s.ry * 0.7);
+          const { sx: px, sy: py } = projectPoint(rotPt, width, height, s.camX, s.camY, s.zoom);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+      };
 
-      ctx.strokeStyle = 'rgba(34, 211, 238, 0.06)';
-      ctx.beginPath();
-      ctx.ellipse(
-        width / 2 - s.camX * 0.25,
-        height / 2 - s.camY * 0.25,
-        235 * s.zoom,
-        92 * s.zoom,
-        -s.rx * 0.25,
-        0,
-        Math.PI * 2
-      );
-      ctx.stroke();
-      ctx.restore();
+      draw3DRing(188, 0.42, 0.15, 'rgba(34, 211, 238, 0.22)', [5, 6]);
+      draw3DRing(212, -0.55, -0.2, 'rgba(52, 211, 153, 0.16)', [3, 8]);
 
       // Draw curved edges & animated data packets
       EDGES.forEach(([aIdx, bIdx], edgeIdx) => {
@@ -242,27 +236,35 @@ export default function SubsystemRig3D({ onSelectProject, zoomedProjectId }) {
 
         ctx.save();
         ctx.strokeStyle = isDimmed
-          ? 'rgba(148, 163, 184, 0.07)'
-          : 'rgba(34, 211, 238, 0.24)';
-        ctx.lineWidth = isDimmed ? 1 : 1.25;
+          ? 'rgba(148, 163, 184, 0.08)'
+          : 'rgba(34, 211, 238, 0.36)';
+        ctx.lineWidth = isDimmed ? 1 : 1.5;
         ctx.beginPath();
         ctx.moveTo(a.sx, a.sy);
         ctx.quadraticCurveTo(cx, cy, b.sx, b.sy);
         ctx.stroke();
 
-        // Animated data packet
+        // Animated data packet with fading trail
         if (!isDimmed) {
-          const progress = (s.t * 0.4 + edgeIdx * 0.19) % 1;
-          const inv = 1 - progress;
-          const px = inv * inv * a.sx + 2 * inv * progress * cx + progress * progress * b.sx;
-          const py = inv * inv * a.sy + 2 * inv * progress * cy + progress * progress * b.sy;
+          const baseProgress = (s.t * 0.45 + edgeIdx * 0.19) % 1;
+          for (let trail = 4; trail >= 0; trail -= 1) {
+            const progress = (baseProgress - trail * 0.024 + 1) % 1;
+            const inv = 1 - progress;
+            const px = inv * inv * a.sx + 2 * inv * progress * cx + progress * progress * b.sx;
+            const py = inv * inv * a.sy + 2 * inv * progress * cy + progress * progress * b.sy;
 
-          ctx.fillStyle = a.node.color;
-          ctx.shadowColor = a.node.color;
-          ctx.shadowBlur = 10;
-          ctx.beginPath();
-          ctx.arc(px, py, 2.7, 0, Math.PI * 2);
-          ctx.fill();
+            ctx.save();
+            ctx.globalAlpha = trail === 0 ? 1 : (5 - trail) * 0.22;
+            ctx.fillStyle = a.node.color;
+            if (trail === 0) {
+              ctx.shadowColor = a.node.color;
+              ctx.shadowBlur = 16;
+            }
+            ctx.beginPath();
+            ctx.arc(px, py, trail === 0 ? 3.5 : 2.5 - trail * 0.35, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
         }
         ctx.restore();
       });
@@ -327,6 +329,17 @@ export default function SubsystemRig3D({ onSelectProject, zoomedProjectId }) {
 
         // Node outer aura
         const baseR = (isHovered || isZoomed ? 21 : 17) * scale;
+        if (isHovered || isZoomed) {
+          const pulse = (s.t * 1.4) % 1;
+          ctx.save();
+          ctx.strokeStyle = node.color;
+          ctx.globalAlpha = (isDimmed ? 0.2 : 0.65) * (1 - pulse);
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(sx, sy, baseR + pulse * 20 * scale, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
         const grad = ctx.createRadialGradient(sx, sy, 2, sx, sy, baseR * 2.2);
         grad.addColorStop(0, node.glow);
         grad.addColorStop(1, 'rgba(10, 13, 18, 0)');
@@ -454,24 +467,24 @@ export default function SubsystemRig3D({ onSelectProject, zoomedProjectId }) {
 
   return (
     <div className="precision-card relative overflow-hidden rounded-xl shadow-2xl">
-      <div className="absolute inset-x-0 top-0 z-10 h-px bg-gradient-to-r from-transparent via-[#22D3EE]/55 to-transparent" />
+      <div className="absolute inset-x-0 top-0 z-10 h-px bg-gradient-to-r from-transparent via-[#EF4444]/60 to-transparent" />
 
       {/* Top HUD */}
-      <div className="flex items-center justify-between border-b border-[rgba(148,163,184,0.12)] px-4 py-3">
+      <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
         <div className="flex items-center gap-2">
-          <Box className="h-4 w-4 text-[#22D3EE]" />
+          <Box className="h-4 w-4 text-[#EF4444]" />
           <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#F3F4F6]">
             3D Subsystem Rig
           </span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="rounded border border-[#34D399]/30 bg-[#34D399]/10 px-2 py-0.5 font-mono text-[10px] font-medium text-[#34D399]">
+          <span className="rounded border border-[#EF4444]/35 bg-[#EF4444]/10 px-2 py-0.5 font-mono text-[10px] font-medium text-[#F87171]">
             4 NODES · 60 FPS
           </span>
           <button
             type="button"
             onClick={handleResetView}
-            className="rounded border border-[rgba(148,163,184,0.18)] bg-[#0A0D12]/70 p-1 text-[#94A3B8] transition-colors hover:border-[#22D3EE]/40 hover:text-[#22D3EE]"
+            className="rounded border border-white/15 bg-[#070709]/70 p-1 text-[#94A3B8] transition-colors hover:border-[#EF4444]/50 hover:text-[#F87171]"
             title="Reset 3D camera"
             aria-label="Reset 3D camera"
           >
@@ -499,9 +512,9 @@ export default function SubsystemRig3D({ onSelectProject, zoomedProjectId }) {
       </div>
 
       {/* Bottom HUD */}
-      <div className="flex items-center justify-between border-t border-[rgba(148,163,184,0.12)] px-4 py-2.5 font-mono text-[11px] text-[#94A3B8]">
+      <div className="flex items-center justify-between border-t border-white/10 px-4 py-2.5 font-mono text-[11px] text-[#94A3B8]">
         <span>Drag to orbit · Hover to explode · Click to inspect</span>
-        <span className="text-[#22D3EE]">
+        <span className="text-[#F87171]">
           {hoveredId ? RIG_NODES.find((n) => n.id === hoveredId)?.label : 'Interactive'}
         </span>
       </div>

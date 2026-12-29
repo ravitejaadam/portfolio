@@ -4,8 +4,9 @@ export default {
   theme: {
     extend: {
       colors: {
-        obsidian: '#0A0D12',
-        slatecard: '#11161F',
+        obsidian: '#070709',
+        slatecard: '#101014',
+        crimson: '#EF4444',
         primary: '#F3F4F6',
         muted: '#94A3B8',
         cyan: {

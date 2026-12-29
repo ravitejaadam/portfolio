@@ -70,22 +70,22 @@ export default function ProjectDrawer({ project, onClose }) {
           playMechanicalClick();
           onClose();
         }}
-        className={`fixed inset-0 bg-[#0A0D12]/75 backdrop-blur-sm transition-opacity duration-300 ease-out ${
+        className={`fixed inset-0 bg-[#070709]/80 backdrop-blur-sm transition-opacity duration-300 ease-out ${
           isClosing ? 'opacity-0' : 'animate-backdrop-in'
         }`}
       />
 
       {/* Slide-Over Panel */}
       <aside
-        className={`relative z-10 flex h-full w-full max-w-2xl flex-col overflow-y-auto border-l border-[rgba(148,163,184,0.18)] bg-[#0A0D12] shadow-2xl transition-transform duration-300 ease-out ${
+        className={`relative z-10 flex h-full w-full max-w-2xl flex-col overflow-y-auto border-l border-white/15 bg-[#070709] shadow-2xl transition-transform duration-300 ease-out ${
           isClosing ? 'translate-x-full' : 'animate-drawer-in'
         }`}
       >
         {/* Sticky Drawer Header */}
-        <div className="sticky top-0 z-20 flex items-start justify-between gap-4 border-b border-[rgba(148,163,184,0.14)] bg-[#0A0D12]/90 px-6 py-5 backdrop-blur-md">
+        <div className="sticky top-0 z-20 flex items-start justify-between gap-4 border-b border-white/10 bg-[#070709]/92 px-6 py-5 backdrop-blur-md">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded border border-[#22D3EE]/30 bg-[#22D3EE]/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#22D3EE]">
+              <span className="rounded border border-[#EF4444]/35 bg-[#EF4444]/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#F87171]">
                 System Architecture
               </span>
               {renderedProject.telemetry && (
@@ -145,7 +145,7 @@ export default function ProjectDrawer({ project, onClose }) {
 
           {/* Problem Statement */}
           <section>
-            <h3 className="font-mono text-xs font-semibold uppercase tracking-widest text-[#22D3EE]">
+            <h3 className="font-mono text-xs font-semibold uppercase tracking-widest text-[#EF4444]">
               Problem Statement
             </h3>
             <p className="mt-2.5 text-sm leading-relaxed text-[#F3F4F6]/90">
@@ -156,7 +156,7 @@ export default function ProjectDrawer({ project, onClose }) {
           {/* Architecture Pipeline */}
           <section>
             <div className="flex items-center justify-between">
-              <h3 className="font-mono text-xs font-semibold uppercase tracking-widest text-[#22D3EE]">
+              <h3 className="font-mono text-xs font-semibold uppercase tracking-widest text-[#EF4444]">
                 Architecture Pipeline
               </h3>
               <span className="font-mono text-[11px] text-[#94A3B8]">
@@ -165,12 +165,12 @@ export default function ProjectDrawer({ project, onClose }) {
             </div>
 
             {/* Compact flow strip */}
-            <div className="mt-3 flex flex-wrap items-center gap-1.5 rounded-lg border border-[rgba(148,163,184,0.14)] bg-[#11161F] px-3.5 py-2.5 font-mono text-[11px]">
+            <div className="mt-3 flex flex-wrap items-center gap-1.5 rounded-lg border border-white/10 bg-[#101014] px-3.5 py-2.5 font-mono text-[11px]">
               {renderedProject.architectureStrip.map((step, idx) => (
                 <span key={step} className="inline-flex items-center gap-1.5">
                   <span className="text-[#F3F4F6]">{step}</span>
                   {idx < renderedProject.architectureStrip.length - 1 && (
-                    <ArrowRight className="h-3 w-3 text-[#22D3EE]" />
+                    <ArrowRight className="h-3 w-3 text-[#EF4444]" />
                   )}
                 </span>
               ))}
@@ -181,9 +181,9 @@ export default function ProjectDrawer({ project, onClose }) {
               {renderedProject.pipeline.map((step) => (
                 <div
                   key={step.stage}
-                  className="rounded-lg border border-[rgba(148,163,184,0.14)] bg-[#11161F] p-4"
+                  className="rounded-lg border border-white/10 bg-[#101014] p-4"
                 >
-                  <div className="flex items-center gap-2 font-mono text-[11px] text-[#22D3EE]">
+                  <div className="flex items-center gap-2 font-mono text-[11px] text-[#F87171]">
                     <Cpu className="h-3.5 w-3.5" />
                     <span>{step.stage}</span>
                   </div>
@@ -197,7 +197,7 @@ export default function ProjectDrawer({ project, onClose }) {
           {/* Performance, Trade-Offs & Correctness Proof */}
           {renderedProject.benchmarks && (
             <section className="space-y-4">
-              <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-widest text-[#22D3EE]">
+              <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-widest text-[#EF4444]">
                 <Gauge className="h-3.5 w-3.5" />
                 <h3>Performance &amp; Correctness Proof</h3>
               </div>
@@ -207,14 +207,14 @@ export default function ProjectDrawer({ project, onClose }) {
                 {renderedProject.benchmarks.kpis.map((kpi) => (
                   <div
                     key={kpi.label}
-                    className="rounded-lg border border-[rgba(148,163,184,0.14)] bg-[#11161F] p-3.5"
+                    className="rounded-lg border border-white/10 bg-[#101014] p-3.5"
                   >
                     <p className="font-mono text-[10px] uppercase tracking-wider text-[#94A3B8]">
                       {kpi.label}
                     </p>
                     <p
                       className={`mt-1 font-mono text-lg font-bold ${
-                        kpi.tone === 'emerald' ? 'text-[#34D399]' : 'text-[#22D3EE]'
+                        kpi.tone === 'emerald' ? 'text-[#34D399]' : 'text-[#F87171]'
                       }`}
                     >
                       {kpi.value}

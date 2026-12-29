@@ -102,7 +102,7 @@ function ProjectCard({
         isScattered ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'
       } ${isDimmed ? 'opacity-35' : 'opacity-100'} ${
         isHighlighted
-          ? '!border-[#22D3EE]/60 shadow-[0_0_28px_-4px_rgba(34,211,238,0.22)]'
+          ? '!border-[#EF4444]/70 shadow-[0_0_28px_-4px_rgba(239,68,68,0.28)]'
           : ''
       }`}
     >
@@ -122,15 +122,15 @@ function ProjectCard({
                 </span>
               )}
             </div>
-            <h3 className="mt-2 text-xl font-bold tracking-tight text-[#F3F4F6] transition-colors group-hover:text-[#22D3EE]">
+            <h3 className="mt-2 text-xl font-bold tracking-tight text-[#F3F4F6] transition-colors group-hover:text-[#F87171]">
               {project.title}
             </h3>
             <p className="mt-0.5 text-sm font-medium text-[#94A3B8]">{project.subtitle}</p>
           </div>
 
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[rgba(148,163,184,0.16)] bg-[#0A0D12]/60 text-[#94A3B8] transition-all group-hover:border-[#22D3EE]/40 group-hover:text-[#22D3EE]">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-white/15 bg-[#070709]/70 text-[#94A3B8] transition-all group-hover:border-[#EF4444]/50 group-hover:text-[#F87171]">
             {isScattered ? (
-              <Grip className="h-4 w-4 text-[#22D3EE]" />
+              <Grip className="h-4 w-4 text-[#EF4444]" />
             ) : (
               <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             )}
@@ -138,7 +138,7 @@ function ProjectCard({
         </div>
 
         {/* Architecture Strip */}
-        <div className="mt-4 flex flex-wrap items-center gap-1.5 rounded-lg border border-[rgba(148,163,184,0.12)] bg-[#0A0D12]/70 px-3 py-2 font-mono text-[11px] text-[#22D3EE]">
+        <div className="mt-4 flex flex-wrap items-center gap-1.5 rounded-lg border border-white/10 bg-[#070709]/80 px-3 py-2 font-mono text-[11px] text-[#EF4444]">
           {project.architectureStrip.map((node, nodeIdx) => (
             <span key={node} className="inline-flex items-center gap-1.5">
               <span className="text-[#F3F4F6]">{node}</span>
@@ -164,8 +164,8 @@ function ProjectCard({
                 key={tech}
                 className={`rounded border px-2 py-0.5 font-mono text-[11px] transition-colors ${
                   isTechActive
-                    ? 'border-[#22D3EE]/60 bg-[#22D3EE]/15 text-[#22D3EE]'
-                    : 'border-[rgba(148,163,184,0.16)] bg-[#0A0D12]/60 text-[#94A3B8]'
+                    ? 'border-[#EF4444]/65 bg-[#EF4444]/15 text-[#F87171]'
+                    : 'border-white/10 bg-[#070709]/70 text-[#94A3B8]'
                 }`}
               >
                 {tech}
@@ -179,7 +179,7 @@ function ProjectCard({
             <ShieldCheck className="h-3.5 w-3.5 text-[#34D399]" />
             {project.safeguards.length} engineering safeguards
           </span>
-          <span className="text-[#22D3EE] opacity-80 group-hover:opacity-100">
+          <span className="text-[#F87171] opacity-85 group-hover:opacity-100">
             Open spec &amp; lab →
           </span>
         </div>
@@ -211,7 +211,7 @@ export default function ProjectsBento({
       {/* Section Header */}
       <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[#22D3EE]">
+          <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[#EF4444]">
             <Layers className="h-3.5 w-3.5" />
             <span>Selected Systems</span>
           </div>
@@ -231,8 +231,8 @@ export default function ProjectsBento({
             aria-pressed={isScattered}
             className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 font-mono text-xs font-medium transition-all ${
               isScattered
-                ? 'border-[#22D3EE]/50 bg-[#22D3EE]/15 text-[#22D3EE] shadow-[0_0_18px_-4px_rgba(34,211,238,0.3)]'
-                : 'border-[rgba(148,163,184,0.2)] bg-[#11161F] text-[#94A3B8] hover:border-[#22D3EE]/40 hover:text-[#F3F4F6]'
+                ? 'border-[#EF4444]/55 bg-[#EF4444]/15 text-[#F87171] shadow-[0_0_18px_-4px_rgba(239,68,68,0.35)]'
+                : 'border-white/15 bg-[#101014] text-[#94A3B8] hover:border-[#EF4444]/45 hover:text-[#F3F4F6]'
             }`}
           >
             {isScattered ? (

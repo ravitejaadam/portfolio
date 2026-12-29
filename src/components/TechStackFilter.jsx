@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion';
 import { Cpu, RotateCcw } from 'lucide-react';
 import { SKILL_CATEGORIES } from '../data/skills';
 import { playMechanicalClick } from '../utils/clickAudio';
@@ -21,7 +22,7 @@ export default function TechStackFilter({
     <section id="stack" className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
       <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[#22D3EE]">
+          <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[#EF4444]">
             <Cpu className="h-3.5 w-3.5" />
             <span>Tech Stack in Action</span>
           </div>
@@ -40,7 +41,7 @@ export default function TechStackFilter({
               playMechanicalClick();
               onResetFilter();
             }}
-            className="inline-flex items-center gap-1.5 self-start rounded-md border border-[#22D3EE]/35 bg-[#22D3EE]/10 px-3 py-1.5 font-mono text-xs font-medium text-[#22D3EE] transition-colors hover:bg-[#22D3EE]/20 sm:self-auto"
+            className="inline-flex items-center gap-1.5 self-start rounded-md border border-[#EF4444]/40 bg-[#EF4444]/10 px-3 py-1.5 font-mono text-xs font-medium text-[#F87171] transition-colors hover:bg-[#EF4444]/20 sm:self-auto"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Reset Filter ({selectedSkill})
@@ -49,8 +50,15 @@ export default function TechStackFilter({
       </div>
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-        {SKILL_CATEGORIES.map((category) => (
-          <div key={category.id} className="precision-card rounded-xl p-5">
+        {SKILL_CATEGORIES.map((category, idx) => (
+          <motion.div
+            key={category.id}
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.4, delay: idx * 0.06, ease: [0.22, 1, 0.36, 1] }}
+            className="precision-card rounded-xl p-5"
+          >
             <div className="mb-4 flex items-center gap-2.5 border-b border-[rgba(148,163,184,0.12)] pb-3">
               <span
                 className={`h-2 w-2 rounded-full ${ACCENT_DOT[category.accent] || 'bg-[#22D3EE]'}`}
@@ -80,10 +88,10 @@ export default function TechStackFilter({
                     aria-pressed={isSelected}
                     className={`rounded-md border px-2.5 py-1.5 font-mono text-xs transition-all ${
                       isSelected
-                        ? 'border-[#22D3EE] bg-[#22D3EE]/15 text-[#22D3EE] shadow-[0_0_16px_-4px_rgba(34,211,238,0.35)]'
+                        ? 'border-[#EF4444] bg-[#EF4444]/15 text-[#F87171] shadow-[0_0_16px_-4px_rgba(239,68,68,0.4)]'
                         : isActive
-                          ? 'border-[#22D3EE]/50 bg-[#22D3EE]/10 text-[#F3F4F6]'
-                          : 'border-[rgba(148,163,184,0.16)] bg-[#0A0D12]/65 text-[#94A3B8] hover:border-[rgba(148,163,184,0.35)] hover:text-[#F3F4F6]'
+                          ? 'border-[#EF4444]/55 bg-[#EF4444]/10 text-[#F3F4F6]'
+                          : 'border-white/10 bg-[#070709]/70 text-[#94A3B8] hover:border-white/25 hover:text-[#F3F4F6]'
                     }`}
                   >
                     {skill}
@@ -91,7 +99,7 @@ export default function TechStackFilter({
                 );
               })}
             </div>
-          </div>
+          </motion.div>
         ))}
       </div>
     </section>

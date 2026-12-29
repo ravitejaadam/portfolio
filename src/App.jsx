@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { MotionConfig, motion, useScroll, useTransform } from 'framer-motion';
+import { motion, useMotionValue, useScroll, useSpring, useTransform } from 'framer-motion';
 import { Check } from 'lucide-react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
@@ -8,8 +8,9 @@ import ProjectDrawer from './components/ProjectDrawer';
 import TechStackFilter from './components/TechStackFilter';
 import EducationAndCerts from './components/EducationAndCerts';
 import Footer from './components/Footer';
+import BackgroundFX from './components/BackgroundFX';
 import { PROFILE } from './data/profile';
-import { setClickAudioEnabled } from './utils/clickAudio';
+import { playBackgroundClick, setClickAudioEnabled } from './utils/clickAudio';
 
 export default function App() {
   const [selectedProject, setSelectedProject] = useState(null);
@@ -20,8 +21,27 @@ export default function App() {
   const [copied, setCopied] = useState(false);
   const copyTimeoutRef = useRef(null);
 
-  const { scrollY } = useScroll();
+  const { scrollY, scrollYProgress } = useScroll();
   const gridParallaxY = useTransform(scrollY, [0, 2000], [0, -120]);
+  const scrollProgress = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 28,
+    restDelta: 0.001,
+  });
+
+  const cursorX = useMotionValue(-400);
+  const cursorY = useMotionValue(-400);
+  const smoothCursorX = useSpring(cursorX, { stiffness: 220, damping: 30 });
+  const smoothCursorY = useSpring(cursorY, { stiffness: 220, damping: 30 });
+
+  useEffect(() => {
+    const handlePointerMove = (e) => {
+      cursorX.set(e.clientX - 310);
+      cursorY.set(e.clientY - 310);
+    };
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    return () => window.removeEventListener('pointermove', handlePointerMove);
+  }, [cursorX, cursorY]);
 
   const activeSkill = hoveredSkill || selectedSkill;
 
@@ -71,13 +91,47 @@ export default function App() {
   }, []);
 
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="relative min-h-screen bg-[#0A0D12] text-[#F3F4F6]">
-      {/* Scroll-linked Parallax Blueprint Dot-Grid Layer */}
+    <div
+      onClick={(e) => {
+        if (e.target.closest('button, a, input, [role="button"], aside, canvas')) return;
+        playBackgroundClick();
+      }}
+      className="relative min-h-screen bg-[#070709] text-[#F3F4F6]"
+    >
+      {/* Top Scroll Progress Indicator */}
+        <motion.div
+          aria-hidden="true"
+          style={{ scaleX: scrollProgress }}
+          className="fixed inset-x-0 top-0 z-50 h-[2px] origin-left bg-gradient-to-r from-[#EF4444] via-[#F87171] to-[#EF4444]"
+        />
+
+        {/* Ambient Hero Radial Glow */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed left-1/2 top-0 z-0 h-[420px] w-[780px] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(239,68,68,0.18)_0%,rgba(244,63,94,0.06)_45%,transparent_72%)] blur-2xl"
+        />
+
+        {/* Cursor-Following Blueprint Spotlight Aura */}
+        <motion.div
+          aria-hidden="true"
+          style={{ x: smoothCursorX, y: smoothCursorY }}
+          className="pointer-events-none fixed left-0 top-0 z-0 hidden h-[620px] w-[620px] rounded-full bg-[radial-gradient(circle_at_center,rgba(239,68,68,0.20)_0%,rgba(244,63,94,0.07)_38%,transparent_68%)] md:block"
+        />
+
+        {/* Scroll-linked Parallax Blueprint Dot-Grid Layer */}
       <motion.div
         aria-hidden="true"
         style={{ y: gridParallaxY }}
         className="bg-blueprint-grid pointer-events-none fixed inset-0 -bottom-32 z-0 opacity-90"
+      />
+
+      {/* Dynamic Crimson Neural Mesh & Scanline Canvas */}
+      <BackgroundFX />
+
+      {/* Secondary Bottom-Right Ambient Crimson Glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed -bottom-32 -right-32 z-0 h-[480px] w-[480px] rounded-full bg-[radial-gradient(circle_at_center,rgba(239,68,68,0.14)_0%,transparent_70%)] blur-2xl"
       />
 
       <div className="relative z-10">
@@ -143,7 +197,6 @@ export default function App() {
           <span>Copied to clipboard!</span>
         </div>
       )}
-      </div>
-    </MotionConfig>
+    </div>
   );
 }

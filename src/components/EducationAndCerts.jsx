@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion';
 import { Award, GraduationCap, Languages } from 'lucide-react';
 import { PROFILE } from '../data/profile';
 
@@ -12,8 +13,14 @@ export default function EducationAndCerts() {
     <section id="education" className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
         {/* Left: Education Timeline */}
-        <div className="lg:col-span-6">
-          <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[#22D3EE]">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className="lg:col-span-6"
+        >
+          <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[#EF4444]">
             <GraduationCap className="h-4 w-4" />
             <span>Academic Foundation</span>
           </div>
@@ -26,14 +33,14 @@ export default function EducationAndCerts() {
               <div key={edu.degree} className="relative">
                 {/* Timeline dot */}
                 <span
-                  className={`absolute -left-[29px] top-5 h-2.5 w-2.5 rounded-full border-2 border-[#0A0D12] ${
-                    edu.highlight ? 'bg-[#22D3EE]' : 'bg-[#94A3B8]'
+                  className={`absolute -left-[29px] top-5 h-2.5 w-2.5 rounded-full border-2 border-[#070709] ${
+                    edu.highlight ? 'bg-[#EF4444]' : 'bg-[#94A3B8]'
                   }`}
                 />
 
                 <div className="precision-card rounded-xl p-5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-semibold text-[#22D3EE]">
+                    <span className="font-mono text-xs font-semibold text-[#EF4444]">
                       {edu.period}
                     </span>
                     <span className="rounded border border-[rgba(148,163,184,0.18)] bg-[#0A0D12]/70 px-2 py-0.5 font-mono text-[11px] text-[#F3F4F6]">
@@ -46,10 +53,16 @@ export default function EducationAndCerts() {
               </div>
             ))}
           </div>
-        </div>
+        </motion.div>
 
         {/* Right: Certifications & Languages */}
-        <div className="lg:col-span-6">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.45, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+          className="lg:col-span-6"
+        >
           <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[#34D399]">
             <Award className="h-4 w-4" />
             <span>Verified Credentials</span>
@@ -84,7 +97,7 @@ export default function EducationAndCerts() {
           {/* Languages strip */}
           <div className="precision-card mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl px-5 py-4">
             <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#94A3B8]">
-              <Languages className="h-4 w-4 text-[#22D3EE]" />
+              <Languages className="h-4 w-4 text-[#EF4444]" />
               <span>Languages</span>
             </div>
             <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-[#F3F4F6]">
@@ -98,7 +111,7 @@ export default function EducationAndCerts() {
               ))}
             </div>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

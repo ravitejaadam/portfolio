@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
 import { Box, FileDown, Menu, Terminal, Volume2, VolumeX, X } from 'lucide-react';
 import { PROFILE } from '../data/profile';
 import { scrollToHash } from '../utils/smoothScroll';
@@ -18,9 +19,39 @@ export default function Navbar({
   onToggleAudio,
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState('#projects');
+
+  useEffect(() => {
+    const sectionIds = ['projects', 'stack', 'education', 'contact'];
+    const handleScroll = () => {
+      const atBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24;
+      if (atBottom) {
+        setActiveSection('#contact');
+        return;
+      }
+
+      const scrollPos = window.scrollY + 160;
+      let current = '#projects';
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (el) {
+          const top = el.getBoundingClientRect().top + window.scrollY;
+          if (top <= scrollPos) {
+            current = `#${id}`;
+          }
+        }
+      }
+      setActiveSection(current);
+    };
+
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[rgba(148,163,184,0.14)] bg-[#0A0D12]/80 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#070709]/85 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
         {/* Left: Monogram / name badge */}
         <a
@@ -28,28 +59,43 @@ export default function Navbar({
           onClick={(e) => scrollToHash(e, '#top')}
           className="group flex items-center gap-2.5 text-sm font-semibold tracking-tight text-[#F3F4F6]"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-md border border-[#22D3EE]/30 bg-[#11161F] text-[#22D3EE] transition-colors group-hover:border-[#22D3EE]/60">
+          <span className="flex h-8 w-8 items-center justify-center rounded-md border border-[#EF4444]/35 bg-[#101014] text-[#EF4444] transition-colors group-hover:border-[#EF4444]/70">
             <Terminal className="h-4 w-4" />
           </span>
           <span className="font-mono text-xs sm:text-sm">
             <span className="text-[#F3F4F6]">RAA</span>
             <span className="mx-1.5 text-[#94A3B8]">//</span>
-            <span className="text-[#22D3EE]">AI &amp; Full-Stack</span>
+            <span className="text-[#EF4444]">AI &amp; Full-Stack</span>
           </span>
         </a>
 
         {/* Desktop Nav */}
         <nav className="hidden items-center gap-6 md:flex" aria-label="Primary navigation">
-          {NAV_LINKS.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              onClick={(e) => scrollToHash(e, item.href)}
-              className="text-sm font-medium text-[#94A3B8] transition-colors hover:text-[#F3F4F6]"
-            >
-              {item.label}
-            </a>
-          ))}
+          {NAV_LINKS.map((item) => {
+            const isActive = activeSection === item.href;
+            return (
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={(e) => {
+                  setActiveSection(item.href);
+                  scrollToHash(e, item.href);
+                }}
+                className={`relative py-1 text-sm font-medium transition-colors ${
+                  isActive ? 'text-[#F3F4F6]' : 'text-[#94A3B8] hover:text-[#F3F4F6]'
+                }`}
+              >
+                {item.label}
+                {isActive && (
+                  <motion.span
+                    layoutId="nav-active-pill"
+                    transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                    className="absolute inset-x-0 -bottom-0.5 h-[2px] rounded-full bg-gradient-to-r from-[#EF4444] to-[#FB7185]"
+                  />
+                )}
+              </a>
+            );
+          })}
           <button
             type="button"
             onClick={() => {
@@ -59,8 +105,8 @@ export default function Navbar({
             aria-pressed={is3DEnabled}
             className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 font-mono text-[11px] font-medium transition-all ${
               is3DEnabled
-                ? 'border-[#34D399]/35 bg-[#34D399]/10 text-[#34D399] hover:border-[#34D399]/60'
-                : 'border-[rgba(148,163,184,0.22)] bg-[#11161F] text-[#94A3B8] hover:text-[#F3F4F6]'
+                ? 'border-[#EF4444]/40 bg-[#EF4444]/10 text-[#F87171] hover:border-[#EF4444]/70'
+                : 'border-white/15 bg-[#101014] text-[#94A3B8] hover:text-[#F3F4F6]'
             }`}
             title="Toggle interactive 3D Subsystem Rig"
           >
@@ -73,8 +119,8 @@ export default function Navbar({
             aria-pressed={isAudioEnabled}
             className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 font-mono text-[11px] font-medium transition-all ${
               isAudioEnabled
-                ? 'border-[#22D3EE]/40 bg-[#22D3EE]/10 text-[#22D3EE] hover:border-[#22D3EE]/70'
-                : 'border-[rgba(148,163,184,0.22)] bg-[#11161F] text-[#94A3B8] hover:text-[#F3F4F6]'
+                ? 'border-[#EF4444]/40 bg-[#EF4444]/10 text-[#F87171] hover:border-[#EF4444]/70'
+                : 'border-white/15 bg-[#101014] text-[#94A3B8] hover:text-[#F3F4F6]'
             }`}
             title="Toggle mechanical click audio"
           >
@@ -88,7 +134,7 @@ export default function Navbar({
           <a
             href={PROFILE.links.resumePdf}
             download="Raviteja_Adam_Resume.pdf"
-            className="inline-flex items-center gap-1.5 rounded-md border border-[#22D3EE]/35 bg-[#22D3EE]/10 px-3 py-1.5 font-mono text-xs font-medium text-[#22D3EE] transition-all hover:border-[#22D3EE]/70 hover:bg-[#22D3EE]/15"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#EF4444]/40 bg-[#EF4444]/10 px-3 py-1.5 font-mono text-xs font-medium text-[#F87171] transition-all hover:border-[#EF4444]/75 hover:bg-[#EF4444]/20"
           >
             <FileDown className="h-3.5 w-3.5" />
             Resume PDF
