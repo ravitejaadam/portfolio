@@ -38,7 +38,14 @@ export default function EducationAndCerts() {
                   }`}
                 />
 
-                <div className="precision-card rounded-xl p-5">
+                <div
+                  onMouseMove={(e) => {
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+                    e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
+                  }}
+                  className="precision-card spotlight-card rounded-xl p-5"
+                >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-mono text-xs font-semibold text-[#EF4444]">
                       {edu.period}
@@ -75,7 +82,12 @@ export default function EducationAndCerts() {
             {PROFILE.certifications.map((cert) => (
               <div
                 key={cert.title}
-                className="precision-card flex flex-col justify-between rounded-xl p-5"
+                onMouseMove={(e) => {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+                  e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
+                }}
+                className="precision-card spotlight-card flex flex-col justify-between rounded-xl p-5"
               >
                 <div>
                   <span

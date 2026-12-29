@@ -57,7 +57,12 @@ export default function TechStackFilter({
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.15 }}
             transition={{ duration: 0.4, delay: idx * 0.06, ease: [0.22, 1, 0.36, 1] }}
-            className="precision-card rounded-xl p-5"
+            onMouseMove={(e) => {
+              const rect = e.currentTarget.getBoundingClientRect();
+              e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+              e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
+            }}
+            className="precision-card spotlight-card rounded-xl p-5"
           >
             <div className="mb-4 flex items-center gap-2.5 border-b border-[rgba(148,163,184,0.12)] pb-3">
               <span

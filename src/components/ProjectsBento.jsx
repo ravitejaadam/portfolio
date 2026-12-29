@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { animate, motion, useMotionValue } from 'framer-motion';
+import { animate, motion, useMotionValue, useSpring } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, Grip, Layers, Magnet, ShieldCheck, Sparkles, X } from 'lucide-react';
 import { PROJECTS } from '../data/projects';
 import { playMechanicalClick } from '../utils/clickAudio';
@@ -33,6 +33,10 @@ function ProjectCard({
 }) {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
+  const tiltX = useMotionValue(0);
+  const tiltY = useMotionValue(0);
+  const smoothTiltX = useSpring(tiltX, { stiffness: 260, damping: 24 });
+  const smoothTiltY = useSpring(tiltY, { stiffness: 260, damping: 24 });
   const isDraggingRef = useRef(false);
 
   const scatter = isScattered
@@ -42,23 +46,48 @@ function ProjectCard({
   useEffect(() => {
     const spring = { type: 'spring', stiffness: 320, damping: 26 };
     if (isScattered) {
+      tiltX.set(0);
+      tiltY.set(0);
       animate(x, scatter.x, spring);
       animate(y, scatter.y, spring);
     } else {
       animate(x, 0, spring);
       animate(y, 0, spring);
     }
-  }, [isScattered, scatter.x, scatter.y, x, y]);
+  }, [isScattered, scatter.x, scatter.y, x, y, tiltX, tiltY]);
 
   const handleCardMouseMove = (e) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
-    e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+    e.currentTarget.style.setProperty('--mx', `${px}px`);
+    e.currentTarget.style.setProperty('--my', `${py}px`);
+
+    if (!isScattered) {
+      const nx = (px / rect.width - 0.5) * 2;
+      const ny = (py / rect.height - 0.5) * 2;
+      tiltY.set(nx * 4.5);
+      tiltX.set(-ny * 4.5);
+    }
+  };
+
+  const handleCardMouseLeave = () => {
+    tiltX.set(0);
+    tiltY.set(0);
   };
 
   return (
     <motion.article
-      style={{ x, y }}
+      style={{
+        x,
+        y,
+        rotateX: isScattered ? 0 : smoothTiltX,
+        rotateY: isScattered ? 0 : smoothTiltY,
+        transformPerspective: 950,
+      }}
+      initial={{ opacity: 0, y: 22, scale: 0.98 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.15 }}
       drag={isScattered}
       dragConstraints={gridRef}
       dragElastic={0.08}
@@ -77,12 +106,14 @@ function ProjectCard({
       }}
       transition={{
         type: 'spring',
-        stiffness: 300,
-        damping: 26,
+        stiffness: 280,
+        damping: 24,
+        delay: idx * 0.05,
       }}
-      whileHover={{ zIndex: 40 }}
+      whileHover={{ y: isScattered ? undefined : -4, zIndex: 40 }}
       whileDrag={{ scale: 1.02, rotate: 0, zIndex: 50 }}
       onMouseMove={handleCardMouseMove}
+      onMouseLeave={handleCardMouseLeave}
       onClick={() => {
         if (isDraggingRef.current) return;
         playMechanicalClick();
@@ -107,6 +138,15 @@ function ProjectCard({
       }`}
     >
       <div className="relative z-10">
+        {/* Corner Target Reticles on Hover */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-2 -top-2 h-3 w-3 border-l-2 border-t-2 border-[#EF4444]/0 transition-all duration-200 group-hover:border-[#EF4444]/80"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-2 -right-2 h-3 w-3 border-b-2 border-r-2 border-[#EF4444]/0 transition-all duration-200 group-hover:border-[#EF4444]/80"
+        />
         {/* Top Row: Badge + Inspect Icon */}
         <div className="flex items-start justify-between gap-4">
           <div>
