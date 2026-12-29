@@ -97,6 +97,7 @@ export default function SubsystemRig3D({ onSelectProject, zoomedProjectId }) {
     camX: 0,
     camY: 0,
     zoom: 1,
+    userZoom: 1,
     explode: [0, 0, 0, 0],
     satAngles: [0, 1.57, 3.14, 4.71],
     t: 0,
@@ -112,6 +113,7 @@ export default function SubsystemRig3D({ onSelectProject, zoomedProjectId }) {
     s.ry = -0.35;
     s.vx = 0;
     s.vy = 0;
+    s.userZoom = 1;
   };
 
   useEffect(() => {
@@ -138,6 +140,14 @@ export default function SubsystemRig3D({ onSelectProject, zoomedProjectId }) {
     const observer = new ResizeObserver(resize);
     observer.observe(container);
 
+    const handleWheel = (e) => {
+      e.preventDefault();
+      const s = stateRef.current;
+      s.userZoom = Math.min(1.75, Math.max(0.62, s.userZoom - e.deltaY * 0.0011));
+    };
+
+    container.addEventListener('wheel', handleWheel, { passive: false });
+
     const draw = () => {
       const s = stateRef.current;
       s.t += 0.016;
@@ -163,7 +173,7 @@ export default function SubsystemRig3D({ onSelectProject, zoomedProjectId }) {
       const baseZoom = Math.min(1.02, Math.max(0.68, width / 510));
       let targetCamX = 0;
       let targetCamY = 0;
-      let targetZoom = baseZoom;
+      let targetZoom = baseZoom * s.userZoom;
       const activeZoomIdx = RIG_NODES.findIndex((n) => n.id === zoomedIdRef.current);
       if (activeZoomIdx !== -1) {
         const [rxp, ryp] = rotated[activeZoomIdx];
@@ -383,6 +393,7 @@ export default function SubsystemRig3D({ onSelectProject, zoomedProjectId }) {
 
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
+      container.removeEventListener('wheel', handleWheel);
       observer.disconnect();
     };
   }, []);
@@ -512,7 +523,7 @@ export default function SubsystemRig3D({ onSelectProject, zoomedProjectId }) {
 
       {/* Bottom HUD */}
       <div className="flex items-center justify-between border-t border-white/10 px-4 py-2.5 font-mono text-[11px] text-[#94A3B8]">
-        <span>Drag to orbit · Hover to explode · Click to inspect</span>
+        <span>Drag to orbit · Scroll to zoom · Click to inspect</span>
         <span className="text-[#F87171]">
           {hoveredId ? RIG_NODES.find((n) => n.id === hoveredId)?.label : 'Interactive'}
         </span>
