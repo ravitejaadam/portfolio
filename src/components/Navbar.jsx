@@ -134,7 +134,7 @@ export default function Navbar({
           <a
             href={PROFILE.links.resumePdf}
             download="Raviteja_Adam_Resume.pdf"
-            className="inline-flex items-center gap-1.5 rounded-md border border-[#EF4444]/40 bg-[#EF4444]/10 px-3 py-1.5 font-mono text-xs font-medium text-[#F87171] transition-all hover:border-[#EF4444]/75 hover:bg-[#EF4444]/20"
+            className="specular-sweep inline-flex items-center gap-1.5 rounded-md border border-[#EF4444]/40 bg-[#EF4444]/10 px-3 py-1.5 font-mono text-xs font-medium text-[#F87171] transition-all hover:border-[#EF4444]/75 hover:bg-[#EF4444]/20"
           >
             <FileDown className="h-3.5 w-3.5" />
             Resume PDF

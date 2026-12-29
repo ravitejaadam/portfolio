@@ -3,6 +3,7 @@ import { animate, motion, useMotionValue, useSpring } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, Grip, Layers, Magnet, ShieldCheck, Sparkles, X } from 'lucide-react';
 import { PROJECTS } from '../data/projects';
 import { playMechanicalClick } from '../utils/clickAudio';
+import ScrambleText from './ScrambleText';
 
 const SCATTER_OFFSETS = [
   { x: -10, y: -8, rotate: -1.4 },
@@ -152,7 +153,7 @@ function ProjectCard({
           <div>
             <div className="flex flex-wrap items-center gap-2">
               {project.layout === 'wide' && (
-                <span className="rounded border border-[#34D399]/30 bg-[#34D399]/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#34D399]">
+                <span className="specular-sweep rounded border border-[#34D399]/30 bg-[#34D399]/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#34D399]">
                   Featured System
                 </span>
               )}
@@ -204,7 +205,7 @@ function ProjectCard({
                 key={tech}
                 className={`rounded border px-2 py-0.5 font-mono text-[11px] transition-colors ${
                   isTechActive
-                    ? 'border-[#EF4444]/65 bg-[#EF4444]/15 text-[#F87171]'
+                    ? 'scale-105 border-[#EF4444]/75 bg-[#EF4444]/20 text-[#F87171] shadow-[0_0_12px_rgba(239,68,68,0.35)]'
                     : 'border-white/10 bg-[#070709]/70 text-[#94A3B8]'
                 }`}
               >
@@ -253,7 +254,7 @@ export default function ProjectsBento({
         <div>
           <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[#EF4444]">
             <Layers className="h-3.5 w-3.5" />
-            <span>Selected Systems</span>
+            <ScrambleText text="Selected Systems" />
           </div>
           <h2 className="mt-2 text-2xl font-bold tracking-tight text-[#F3F4F6] sm:text-3xl">
             Engineered Projects

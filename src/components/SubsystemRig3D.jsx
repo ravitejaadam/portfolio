@@ -496,9 +496,8 @@ export default function SubsystemRig3D({ onSelectProject, zoomedProjectId }) {
       {/* Interactive 3D Canvas */}
       <div
         ref={containerRef}
-        className={`relative h-[340px] w-full select-none bg-[#0A0D12]/60 sm:h-[360px] ${
-          hoveredId ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'
-        }`}
+        className={`relative h-[340px] w-full select-none bg-[#0A0D12]/60 sm:h-[360px] ${hoveredId ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'
+          }`}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}

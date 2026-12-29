@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Cpu, RotateCcw } from 'lucide-react';
 import { SKILL_CATEGORIES } from '../data/skills';
 import { playMechanicalClick } from '../utils/clickAudio';
+import ScrambleText from './ScrambleText';
 
 const ACCENT_DOT = {
   cyan: 'bg-[#22D3EE]',
@@ -17,6 +19,7 @@ export default function TechStackFilter({
   onResetFilter,
 }) {
   const activeSkill = hoveredSkill || selectedSkill;
+  const [wave, setWave] = useState({ categoryId: null, index: -1, seq: 0 });
 
   return (
     <section id="stack" className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
@@ -24,7 +27,7 @@ export default function TechStackFilter({
         <div>
           <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[#EF4444]">
             <Cpu className="h-3.5 w-3.5" />
-            <span>Tech Stack in Action</span>
+            <ScrambleText text="Tech Stack in Action" />
           </div>
           <h2 className="mt-2 text-2xl font-bold tracking-tight text-[#F3F4F6] sm:text-3xl">
             Capabilities &amp; Tooling
@@ -64,7 +67,7 @@ export default function TechStackFilter({
             }}
             className="precision-card spotlight-card rounded-xl p-5"
           >
-            <div className="mb-4 flex items-center gap-2.5 border-b border-[rgba(148,163,184,0.12)] pb-3">
+            <div className="relative z-10 mb-4 flex items-center gap-2.5 border-b border-[rgba(148,163,184,0.12)] pb-3">
               <span
                 className={`h-2 w-2 rounded-full ${ACCENT_DOT[category.accent] || 'bg-[#22D3EE]'}`}
               />
@@ -73,25 +76,45 @@ export default function TechStackFilter({
               </h3>
             </div>
 
-            <div className="flex flex-wrap gap-2">
-              {category.skills.map((skill) => {
+            <div className="relative z-10 flex flex-wrap gap-2">
+              {category.skills.map((skill, skillIdx) => {
                 const isSelected = selectedSkill === skill;
                 const isActive = activeSkill === skill;
+                const inWave = wave.categoryId === category.id && wave.seq > 0;
+                const distance = inWave ? Math.abs(skillIdx - wave.index) : 0;
 
                 return (
-                  <button
-                    key={skill}
+                  <motion.button
+                    key={`${skill}-${inWave ? wave.seq : 0}`}
                     type="button"
+                    initial={inWave ? { scale: 1 } : false}
+                    animate={
+                      inWave
+                        ? {
+                            scale: distance === 0 ? [1, 1.12, 1] : [1, 1.06, 1],
+                            transition: {
+                              duration: 0.32,
+                              delay: Math.min(distance * 0.035, 0.2),
+                              ease: 'easeOut',
+                            },
+                          }
+                        : { scale: 1 }
+                    }
                     onMouseEnter={() => onHoverSkill(skill)}
                     onMouseLeave={() => onHoverSkill(null)}
                     onFocus={() => onHoverSkill(skill)}
                     onBlur={() => onHoverSkill(null)}
                     onClick={() => {
                       playMechanicalClick();
+                      setWave((prev) => ({
+                        categoryId: category.id,
+                        index: skillIdx,
+                        seq: prev.seq + 1,
+                      }));
                       onToggleSkill(skill);
                     }}
                     aria-pressed={isSelected}
-                    className={`rounded-md border px-2.5 py-1.5 font-mono text-xs transition-all ${
+                    className={`relative rounded-md border px-2.5 py-1.5 font-mono text-xs transition-colors ${
                       isSelected
                         ? 'border-[#EF4444] bg-[#EF4444]/15 text-[#F87171] shadow-[0_0_16px_-4px_rgba(239,68,68,0.4)]'
                         : isActive
@@ -100,7 +123,7 @@ export default function TechStackFilter({
                     }`}
                   >
                     {skill}
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>

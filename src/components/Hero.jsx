@@ -6,6 +6,7 @@ import { scrollToHash } from '../utils/smoothScroll';
 import { playMechanicalClick } from '../utils/clickAudio';
 import MagneticButton from './MagneticButton';
 import SubsystemRig3D from './SubsystemRig3D';
+import ScrambleText from './ScrambleText';
 
 const TONE_STYLES = {
   emerald: {
@@ -60,7 +61,7 @@ export default function Hero({
 
           {/* Name & Headline */}
           <p className="mt-5 font-mono text-xs uppercase tracking-widest text-[#EF4444]">
-            {PROFILE.name}
+            <ScrambleText text={PROFILE.name} />
           </p>
           <h1 className="mt-2.5 text-3xl font-bold leading-[1.12] tracking-tight text-[#F3F4F6] sm:text-5xl">
             {PROFILE.headline}
@@ -79,7 +80,7 @@ export default function Hero({
                 playMechanicalClick();
                 scrollToHash(e, '#projects');
               }}
-              className="inline-flex items-center gap-2 rounded-md bg-[#EF4444] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#DC2626] focus:outline-none focus:ring-2 focus:ring-[#EF4444]/50"
+              className="specular-sweep inline-flex items-center gap-2 rounded-md bg-[#EF4444] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#DC2626] focus:outline-none focus:ring-2 focus:ring-[#EF4444]/50"
             >
               Explore Projects
               <ArrowDownRight className="h-4 w-4" />

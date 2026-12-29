@@ -9,6 +9,8 @@ import TechStackFilter from './components/TechStackFilter';
 import EducationAndCerts from './components/EducationAndCerts';
 import Footer from './components/Footer';
 import BackgroundFX from './components/BackgroundFX';
+import ClickRippleFX from './components/ClickRippleFX';
+import FocusSection from './components/FocusSection';
 import { PROFILE } from './data/profile';
 import { playBackgroundClick, setClickAudioEnabled } from './utils/clickAudio';
 
@@ -134,6 +136,9 @@ export default function App() {
         className="pointer-events-none fixed -bottom-32 -right-32 z-0 h-[480px] w-[480px] rounded-full bg-[radial-gradient(circle_at_center,rgba(239,68,68,0.14)_0%,transparent_70%)] blur-2xl"
       />
 
+      {/* Cursor Click Shockwave Ripples */}
+      <ClickRippleFX />
+
       <div className="relative z-10">
         <Navbar
           is3DEnabled={is3DEnabled}
@@ -155,30 +160,36 @@ export default function App() {
             <div className="h-px bg-gradient-to-r from-transparent via-[rgba(148,163,184,0.18)] to-transparent" />
           </div>
 
-          <ProjectsBento
-            activeSkill={activeSkill}
-            isSkillLocked={Boolean(selectedSkill)}
-            onClearSkill={handleResetFilter}
-            onSelectProject={setSelectedProject}
-          />
+          <FocusSection>
+            <ProjectsBento
+              activeSkill={activeSkill}
+              isSkillLocked={Boolean(selectedSkill)}
+              onClearSkill={handleResetFilter}
+              onSelectProject={setSelectedProject}
+            />
+          </FocusSection>
 
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="h-px bg-gradient-to-r from-transparent via-[rgba(148,163,184,0.18)] to-transparent" />
           </div>
 
-          <TechStackFilter
-            selectedSkill={selectedSkill}
-            hoveredSkill={hoveredSkill}
-            onHoverSkill={setHoveredSkill}
-            onToggleSkill={handleToggleSkill}
-            onResetFilter={handleResetFilter}
-          />
+          <FocusSection>
+            <TechStackFilter
+              selectedSkill={selectedSkill}
+              hoveredSkill={hoveredSkill}
+              onHoverSkill={setHoveredSkill}
+              onToggleSkill={handleToggleSkill}
+              onResetFilter={handleResetFilter}
+            />
+          </FocusSection>
 
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="h-px bg-gradient-to-r from-transparent via-[rgba(148,163,184,0.18)] to-transparent" />
           </div>
 
-          <EducationAndCerts />
+          <FocusSection>
+            <EducationAndCerts />
+          </FocusSection>
         </main>
 
         <Footer onCopyEmail={handleCopyEmail} copied={copied} />

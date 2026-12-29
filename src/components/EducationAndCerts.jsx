@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { Award, GraduationCap, Languages } from 'lucide-react';
 import { PROFILE } from '../data/profile';
+import ScrambleText from './ScrambleText';
 
 const CERT_ACCENTS = {
   cyan: 'border-[#22D3EE]/30 bg-[#22D3EE]/10 text-[#22D3EE]',
@@ -22,7 +23,7 @@ export default function EducationAndCerts() {
         >
           <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[#EF4444]">
             <GraduationCap className="h-4 w-4" />
-            <span>Academic Foundation</span>
+            <ScrambleText text="Academic Foundation" />
           </div>
           <h2 className="mt-2 text-2xl font-bold tracking-tight text-[#F3F4F6] sm:text-3xl">
             Education
@@ -72,7 +73,7 @@ export default function EducationAndCerts() {
         >
           <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[#34D399]">
             <Award className="h-4 w-4" />
-            <span>Verified Credentials</span>
+            <ScrambleText text="Verified Credentials" />
           </div>
           <h2 className="mt-2 text-2xl font-bold tracking-tight text-[#F3F4F6] sm:text-3xl">
             Certifications

@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { Check, Copy, Github, Mail, Phone } from 'lucide-react';
 import { PROFILE } from '../data/profile';
+import ScrambleText from './ScrambleText';
 
 export default function Footer({ onCopyEmail, copied }) {
   return (
@@ -19,7 +20,7 @@ export default function Footer({ onCopyEmail, copied }) {
           <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-center">
             <div>
               <span className="font-mono text-xs uppercase tracking-widest text-[#EF4444]">
-                Get in Touch
+                <ScrambleText text="Get in Touch" />
               </span>
               <h2 className="mt-2 text-2xl font-bold tracking-tight text-[#F3F4F6] sm:text-3xl">
                 Let&apos;s build reliable AI &amp; backend systems.
